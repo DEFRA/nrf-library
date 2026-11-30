@@ -26,6 +26,12 @@ describe('addressAnswerHtml', () => {
     )
   })
 
+  it('escapes every html special character, ampersands only once', () => {
+    expect(
+      addressAnswerHtml({ addressLine1: `Smith & Sons' "Yard" <1>` })
+    ).toBe('Smith &amp; Sons&#39; &quot;Yard&quot; &lt;1&gt;')
+  })
+
   it('renders nothing when there is no address', () => {
     expect(addressAnswerHtml()).toBe('')
   })

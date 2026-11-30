@@ -1,4 +1,22 @@
-import escapeHtml from 'lodash/escape.js'
+// The five characters lodash's escape covers. & goes first so the entities
+// added for the others are not escaped again.
+const htmlEntities = [
+  ['&', '&amp;'],
+  ['<', '&lt;'],
+  ['>', '&gt;'],
+  ['"', '&quot;'],
+  ["'", '&#39;']
+]
+
+/**
+ * @param {string} text
+ * @returns {string} the text with its html special characters escaped
+ */
+const escapeHtml = (text) =>
+  htmlEntities.reduce(
+    (escaped, [character, entity]) => escaped.replaceAll(character, entity),
+    String(text)
+  )
 
 /**
  * The address answer as one line per saved value, blank lines dropped. Each
