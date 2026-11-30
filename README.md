@@ -11,6 +11,8 @@ Shared library for NRF projects, installable directly from GitHub.
 - [formatCurrencyPrecise](./src/server/utils/format-currency-precise/index.js) - formats a currency value with up to four decimal places, for levy figures that need more precision than whole pence
 - [formatCurrency](./src/server/utils/format-currency/index.js) - formats a currency value with two decimal places (sits beside `formatCurrencyPrecise`; registered as a Nunjucks filter by nrf-frontend and nrf-admin-frontend). Takes an options object (`locale`, `currency`, `hideZeroPence`); set `hideZeroPence: true` to drop the pence from whole-pound amounts (£21,650 rather than £21,650.00)
 - [formatDate](./src/server/utils/format-date/index.js) - formats a date with date-fns, defaulting to the GOV.UK-style `'EEE do MMMM yyyy'`
+- [addressAnswerHtml](./src/server/utils/address-answer-html/index.js) - the request to use address as summary list html, one escaped line per saved value; used by nrf-frontend's answer pages and nrf-admin-frontend's quote page
+- [yesNo](./src/server/utils/yes-no/index.js) - the display text (`Yes` / `No`) of a stored boolean answer, from `yesNoOptions`; undefined when the answer was not given
 - [getGitHash](./src/server/utils/git-hash/index.js) - resolves the deployed git hash from the `GIT_HASH` env var or the `.git-hash` file written by CI
 
 ## Observability
@@ -46,4 +48,6 @@ Shared Joi schemas and patterns are under `src/server/validation`:
 Red line boundary errors and constants are under `src/server/constants`:
 
 - [statusCodes](./src/server/constants/status-codes/index.js) - the shared HTTP status code map (union of the three repos' former local maps; `found` for 302)
+- [planningTypeOptions](./src/server/constants/planning-type-options/index.js) - the planning permission types: nrf-frontend's radios items, and the display text for a saved planning type in nrf-admin-frontend
+- [yesNoOptions](./src/server/constants/yes-no-options/index.js) - the items of a yes/no radios question, re-exported by each nrf-frontend yes/no page's `options.js`
 - [QUOTE_ACCESS_STATUS](./src/server/constants/quote-access-status/index.js) - the quote access token outcome contract shared by nrf-backend and nrf-frontend
