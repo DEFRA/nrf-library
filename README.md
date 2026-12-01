@@ -40,7 +40,6 @@ Service-to-service client helpers are under `src/server/service-clients`. They a
 Shared Joi schemas and patterns are under `src/server/validation`. Fragments a form uses carry no messages (bar the postcode's custom error codes); the consuming form adds its own with `.messages()`:
 
 - [reference-patterns](./src/server/validation/reference-patterns/index.js) - the quote reference (`NRL-\d{6}`) and access-token patterns, plus matching Joi fragments for route params
-- [quote-patch-schema](./src/server/validation/quote-patch-schema/index.js) - the impact assessor's PATCH /quotes/{reference} callback body (EDP entries with impact totals and levy figures)
 - [email](./src/server/validation/email/index.js) - `emailSchema` and `maxEmailLength`: an email address as nrf-frontend's forms and nrf-backend's payloads both accept it (trimmed, at most 254 characters, no spaces, no TLD check)
 - [quote-answers](./src/server/validation/quote-answers/index.js) - `planningTypeSchema` (one of `planningTypeOptions`) and `boundaryEntryTypeSchema` (`draw` or `upload`)
 - [sanitized-text](./src/server/validation/sanitized-text/index.js) - `sanitizedText(max)`: free text, trimmed, with angle brackets stripped so markup cannot be stored; chain `.min(1)` to reject text that is empty once sanitised
