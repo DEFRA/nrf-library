@@ -42,7 +42,7 @@ Shared Joi schemas and patterns are under `src/server/validation`. Fragments a f
 - [reference-patterns](./src/server/validation/reference-patterns/index.js) - the quote reference (`NRL-\d{6}`) and access-token patterns, plus matching Joi fragments for route params
 - [email](./src/server/validation/email/index.js) - `emailSchema` and `maxEmailLength`: an email address as nrf-frontend's forms and nrf-backend's payloads both accept it (trimmed, at most 254 characters, no spaces, no TLD check)
 - [quote-answers](./src/server/validation/quote-answers/index.js) - `planningTypeSchema` (one of `planningTypeOptions`) and `boundaryEntryTypeSchema` (`draw` or `upload`)
-- [sanitized-text](./src/server/validation/sanitized-text/index.js) - `sanitizedText(max)`: free text, trimmed, with angle brackets stripped so markup cannot be stored; chain `.min(1)` to reject text that is empty once sanitised
+- [sanitized-text](./src/server/validation/sanitized-text/index.js) - `sanitizedText(max)`: free text, trimmed, with angle brackets stripped so markup cannot be stored, and the length limit applied to what is left; chain `.min(1)` to reject text that is empty once sanitised
 - [postcode](./src/server/validation/postcode/index.js) - `postcodeSchema` and `maxPostcodeLength`: a UK postcode, normalised (uppercase, punctuation stripped, at most one space before the inward code) and checked for letters, digits and length
 - [boundary-check](./src/server/validation/boundary-check/index.js) - the impact assessor's boundary-check response object (a loose wire-format check for nrf-backend and the detailed shape nrf-frontend saves to session)
 

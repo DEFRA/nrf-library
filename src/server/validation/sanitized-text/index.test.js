@@ -5,8 +5,9 @@ describe('sanitizedText', () => {
     expect(sanitizedText(50).validate('  <b>Sam</b> ').value).toBe('bSam/b')
   })
 
-  it('should apply the length limit to the input before sanitising', () => {
-    expect(sanitizedText(3).validate('<<<a').error.details[0].type).toBe(
+  it('should apply the length limit to the text once sanitised', () => {
+    expect(sanitizedText(3).validate('<<<abc>>>')).toEqual({ value: 'abc' })
+    expect(sanitizedText(3).validate('<abcd>').error.details[0].type).toBe(
       'string.max'
     )
   })
