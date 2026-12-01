@@ -1,3 +1,7 @@
 export * from './reference-patterns/index.js'
 export * from './quote-patch-schema/index.js'
 export * from './boundary-check/index.js'
+export * from './email/index.js'
+export * from './quote-answers/index.js'
+export * from './sanitized-text/index.js'
+export * from './postcode/index.js'
