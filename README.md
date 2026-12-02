@@ -44,6 +44,7 @@ Shared Joi schemas and patterns are under `src/server/validation`. Fragments a f
 - [quote-answers](./src/server/validation/quote-answers/index.js) - `planningTypeSchema` (one of `planningTypeOptions`) and `boundaryEntryTypeSchema` (`draw` or `upload`)
 - [sanitized-text](./src/server/validation/sanitized-text/index.js) - `sanitizedText(max)`: free text, trimmed, with angle brackets stripped so markup cannot be stored, and the length limit applied to what is left; chain `.min(1)` to reject text that is empty once sanitised
 - [postcode](./src/server/validation/postcode/index.js) - `postcodeSchema` and `maxPostcodeLength`: a UK postcode, normalised (uppercase, punctuation stripped, at most one space before the inward code) and checked for letters, digits and length
+- [address](./src/server/validation/address/index.js) - `addressSchema` and `maxAddressLineLength`: the request to use address (sanitised lines, the first line, town or city and postcode required, `postcodeSchema` for the postcode); a form takes each field with `addressSchema.extract('<field>')` and adds its own messages
 - [boundary-check](./src/server/validation/boundary-check/index.js) - the impact assessor's boundary-check response object (a loose wire-format check for nrf-backend and the detailed shape nrf-frontend saves to session)
 
 ## Constants
