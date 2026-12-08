@@ -79,10 +79,7 @@ const isMissing = (value) =>
  * present but not a date throws, as it is a bug in the caller: a number such
  * as Date.now() is not accepted, so pass new Date(number).
  *
- * It reads the process's local time, so a UTC timestamp on a UTC server can
- * show the previous day to a UK reader just after midnight, and a date alone
- * gives no hint of it. Convert to UK time before calling when the UK date
- * matters.
+ * Uses the process's local time, so convert a UTC timestamp to UK time first.
  *
  * @param {Date | string | null | undefined} value - the date, or an ISO 8601 date string
  * @param {object} [options]
@@ -101,15 +98,12 @@ export function formatDate(value, { noValuePlaceholder = '–' } = {}) {
 }
 
 // Hand-rolled from the shared month names, not Intl, so the output ('Sep',
-// never 'Sept') can't change with the Node build's ICU data. It reads the
-// process's local time: callers that need UK time convert before calling.
+// never 'Sept') can't change with the Node build's ICU data.
 /**
  * Format a date and time with the full month name, for example
  * '8 September 2026 at 08:35', in the time zone of the running process.
  *
- * Missing and invalid values behave as in formatDate, and so does the time
- * zone caveat: convert a UTC timestamp to UK time first when the UK time
- * matters.
+ * Missing and invalid values, and the time zone, behave as in formatDate.
  *
  * @param {Date | string | null | undefined} value - the date, or an ISO 8601 date string
  * @param {object} [options]
