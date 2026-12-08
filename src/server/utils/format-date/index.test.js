@@ -164,7 +164,7 @@ describe('#formatDateTime', () => {
       )
     })
 
-    it('should be off when false', () => {
+    it('should give the full month when shortMonth is false', () => {
       expect(formatDateTime(localDateTime, { shortMonth: false })).toBe(
         formattedDateTime
       )
@@ -196,8 +196,10 @@ describe('#formatDateTime', () => {
       ).toBe('1 Sep 2026')
     })
 
-    it('should still give the placeholder for an invalid date', () => {
-      expect(formatDateTime('2023-02-31', { dateOnly: true })).toBe('–')
+    it('should still throw for an invalid date', () => {
+      expect(() => formatDateTime('2023-02-31', { dateOnly: true })).toThrow(
+        RangeError
+      )
     })
   })
 
@@ -220,19 +222,13 @@ describe('#formatDateTime', () => {
     })
   })
 
-  describe('With a missing or invalid value', () => {
-    it.each([
-      null,
-      undefined,
-      '',
-      'not a date',
-      '2026-02-31',
-      new Date('nope'),
-      5,
-      {}
-    ])('should give the en dash placeholder for %j', (value) => {
-      expect(formatDateTime(value)).toBe('–')
-    })
+  describe('With a missing value', () => {
+    it.each([null, undefined, ''])(
+      'should give the en dash placeholder for %j',
+      (value) => {
+        expect(formatDateTime(value)).toBe('–')
+      }
+    )
 
     it('should give the placeholder in every format', () => {
       expect(formatDateTime(null, { dateOnly: true })).toBe('–')
@@ -245,9 +241,6 @@ describe('#formatDateTime', () => {
         expect(formatDateTime(undefined, { noValuePlaceholder })).toBe(
           noValuePlaceholder
         )
-        expect(formatDateTime('not a date', { noValuePlaceholder })).toBe(
-          noValuePlaceholder
-        )
       }
     )
 
@@ -256,5 +249,25 @@ describe('#formatDateTime', () => {
         formatDateTime('2026-01-08T08:35:00', { noValuePlaceholder: 'none' })
       ).toBe('8 January 2026 at 08:35')
     })
+  })
+
+  describe('With a value that is present but not a date', () => {
+    it.each(['not a date', '2026-02-31'])(
+      'should throw a RangeError for %j, not give the placeholder',
+      (value) => {
+        expect(() => formatDateTime(value)).toThrow(RangeError)
+      }
+    )
+
+    it('should throw a RangeError for an invalid Date', () => {
+      expect(() => formatDateTime(new Date('nope'))).toThrow(RangeError)
+    })
+
+    it.each([5, Date.now(), {}])(
+      'should throw a TypeError for %j, so a number is not read as a timestamp',
+      (value) => {
+        expect(() => formatDateTime(value)).toThrow(TypeError)
+      }
+    )
   })
 })

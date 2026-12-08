@@ -77,24 +77,6 @@ function toValidDate(value) {
 }
 
 /**
- * @param {unknown} value
- * @returns {Date | null} the date, or null when the value is missing or not a valid date
- */
-function toValidDateOrNull(value) {
-  if (value === null || value === undefined || value === '') {
-    return null
-  }
-  try {
-    return toValidDate(value)
-  } catch (error) {
-    if (error instanceof TypeError || error instanceof RangeError) {
-      return null
-    }
-    throw error
-  }
-}
-
-/**
  * Format a date in the GOV.UK style, for example 'Wed 1st February 2023', in
  * the time zone of the running process.
  *
@@ -121,8 +103,15 @@ export function formatDate(value) {
  * '8 September 2026 at 08:35', in the time zone of the running process. With
  * `dateOnly` it is the GOV.UK style date, '8 September 2026'.
  *
- * A missing or invalid value gives the placeholder rather than throwing, so a
- * template can show an optional date without a guard.
+ * A missing value (null, undefined or an empty string) gives the placeholder,
+ * so a template can show an optional date without a guard. A value that is
+ * present but not a date throws, as it is a bug in the caller: a number such
+ * as Date.now() is not accepted, so pass new Date(number).
+ *
+ * It reads the process's local time, so a UTC timestamp on a UTC server can
+ * show the previous day to a UK reader just after midnight; with `dateOnly`
+ * nothing on the page hints at it. Convert to UK time before calling when the
+ * UK date matters.
  *
  * @param {Date | string | null | undefined} value - the date, or an ISO 8601 date string
  * @param {object} [options]
@@ -130,15 +119,17 @@ export function formatDate(value) {
  * @param {boolean} [options.dateOnly=false] - leave out the time
  * @param {string} [options.noValuePlaceholder='–'] - what to return for a missing or invalid value
  * @returns {string} the formatted date and time string, or the placeholder
+ * @throws {TypeError} if the value is present but neither a Date nor a string
+ * @throws {RangeError} if the value is not a valid date
  */
 export function formatDateTime(
   value,
   { shortMonth = false, dateOnly = false, noValuePlaceholder = '–' } = {}
 ) {
-  const date = toValidDateOrNull(value)
-  if (date === null) {
+  if (value === null || value === undefined || value === '') {
     return noValuePlaceholder
   }
+  const date = toValidDate(value)
 
   const monthName = months[date.getMonth()]
   const month = shortMonth ? monthName.slice(0, 3) : monthName
