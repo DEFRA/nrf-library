@@ -1,6 +1,5 @@
 const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/
 
-const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const months = [
   'January',
   'February',
@@ -15,19 +14,6 @@ const months = [
   'November',
   'December'
 ]
-const ordinalSuffixes = { 1: 'st', 2: 'nd', 3: 'rd' }
-
-/**
- * @param {number} day - day of the month
- * @returns {string} the day with its English ordinal suffix, e.g. '1st'
- */
-function withOrdinal(day) {
-  const lastTwo = day % 100
-  if (lastTwo >= 11 && lastTwo <= 13) {
-    return `${day}th`
-  }
-  return `${day}${ordinalSuffixes[day % 10] ?? 'th'}`
-}
 
 /**
  * A date-only string ('2023-02-01') is read as midnight local time, so it
@@ -77,31 +63,16 @@ function toValidDate(value) {
 }
 
 /**
- * Format a date in the GOV.UK style, for example 'Wed 1st February 2023', in
- * the time zone of the running process.
- *
- * @param {Date | string} value - the date, or an ISO 8601 date string
- * @returns {string} the formatted date string
- * @throws {TypeError} if the value is neither a Date nor a string
- * @throws {RangeError} if the value is not a valid date
+ * @param {unknown} value
+ * @returns {boolean} whether the value is missing: null, undefined or an empty string
  */
-export function formatDate(value) {
-  const date = toValidDate(value)
+const isMissing = (value) =>
+  value === null || value === undefined || value === ''
 
-  const weekday = weekdays[date.getDay()]
-  const day = withOrdinal(date.getDate())
-  const month = months[date.getMonth()]
-
-  return `${weekday} ${day} ${month} ${date.getFullYear()}`
-}
-
-// Hand-rolled from the shared month names, not Intl, so the output ('Sep',
-// never 'Sept') can't change with the Node build's ICU data. It reads the
-// process's local time: callers that need UK time convert before calling.
 /**
- * Format a date and time with the full month name, for example
- * '8 September 2026 at 08:35', in the time zone of the running process. With
- * `dateOnly` it is the GOV.UK style date, '8 September 2026'.
+ * Format a date as the GOV.UK style guide writes it, for example
+ * '1 February 2023': the day without a leading zero or ordinal, the full month
+ * name and no weekday.
  *
  * A missing value (null, undefined or an empty string) gives the placeholder,
  * so a template can show an optional date without a guard. A value that is
@@ -109,37 +80,58 @@ export function formatDate(value) {
  * as Date.now() is not accepted, so pass new Date(number).
  *
  * It reads the process's local time, so a UTC timestamp on a UTC server can
- * show the previous day to a UK reader just after midnight; with `dateOnly`
- * nothing on the page hints at it. Convert to UK time before calling when the
- * UK date matters.
+ * show the previous day to a UK reader just after midnight, and a date alone
+ * gives no hint of it. Convert to UK time before calling when the UK date
+ * matters.
+ *
+ * @param {Date | string | null | undefined} value - the date, or an ISO 8601 date string
+ * @param {object} [options]
+ * @param {string} [options.noValuePlaceholder='–'] - what to return for a missing value
+ * @returns {string} the formatted date string, or the placeholder
+ * @throws {TypeError} if the value is present but neither a Date nor a string
+ * @throws {RangeError} if the value is not a valid date
+ */
+export function formatDate(value, { noValuePlaceholder = '–' } = {}) {
+  if (isMissing(value)) {
+    return noValuePlaceholder
+  }
+  const date = toValidDate(value)
+
+  return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`
+}
+
+// Hand-rolled from the shared month names, not Intl, so the output ('Sep',
+// never 'Sept') can't change with the Node build's ICU data. It reads the
+// process's local time: callers that need UK time convert before calling.
+/**
+ * Format a date and time with the full month name, for example
+ * '8 September 2026 at 08:35', in the time zone of the running process.
+ *
+ * Missing and invalid values behave as in formatDate, and so does the time
+ * zone caveat: convert a UTC timestamp to UK time first when the UK time
+ * matters.
  *
  * @param {Date | string | null | undefined} value - the date, or an ISO 8601 date string
  * @param {object} [options]
  * @param {boolean} [options.shortMonth=false] - abbreviate the month to three letters, '8 Sep 2026 at 08:35'
- * @param {boolean} [options.dateOnly=false] - leave out the time
- * @param {string} [options.noValuePlaceholder='–'] - what to return for a missing or invalid value
+ * @param {string} [options.noValuePlaceholder='–'] - what to return for a missing value
  * @returns {string} the formatted date and time string, or the placeholder
  * @throws {TypeError} if the value is present but neither a Date nor a string
  * @throws {RangeError} if the value is not a valid date
  */
 export function formatDateTime(
   value,
-  { shortMonth = false, dateOnly = false, noValuePlaceholder = '–' } = {}
+  { shortMonth = false, noValuePlaceholder = '–' } = {}
 ) {
-  if (value === null || value === undefined || value === '') {
+  if (isMissing(value)) {
     return noValuePlaceholder
   }
   const date = toValidDate(value)
 
   const monthName = months[date.getMonth()]
   const month = shortMonth ? monthName.slice(0, 3) : monthName
-  const formattedDate = `${date.getDate()} ${month} ${date.getFullYear()}`
-  if (dateOnly) {
-    return formattedDate
-  }
-
   const hours = String(date.getHours()).padStart(2, '0')
   const minutes = String(date.getMinutes()).padStart(2, '0')
 
-  return `${formattedDate} at ${hours}:${minutes}`
+  return `${date.getDate()} ${month} ${date.getFullYear()} at ${hours}:${minutes}`
 }

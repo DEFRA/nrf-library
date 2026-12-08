@@ -2,7 +2,7 @@ import { formatDate, formatDateTime } from './index.js'
 
 const isoDate = '2023-02-01'
 const isoDateTime = '2023-02-01T11:40:02.242'
-const formattedDate = 'Wed 1st February 2023'
+const formattedDate = '1 February 2023'
 const utc = 'UTC'
 const london = 'Europe/London'
 const losAngeles = 'America/Los_Angeles'
@@ -21,26 +21,38 @@ describe('#formatDate', () => {
   })
 
   it.each([
-    ['2023-02-02', '2nd'],
-    ['2023-02-03', '3rd'],
-    ['2023-02-04', '4th'],
-    ['2023-02-11', '11th'],
-    ['2023-02-12', '12th'],
-    ['2023-02-13', '13th'],
-    ['2023-02-21', '21st'],
-    ['2023-02-22', '22nd'],
-    ['2023-02-23', '23rd'],
-    ['2023-01-31', '31st']
-  ])('should give %s the ordinal %s', (date, ordinal) => {
-    expect(formatDate(date)).toContain(` ${ordinal} `)
-  })
+    ['2026-09-01', '1 September 2026'],
+    ['2027-03-01', '1 March 2027'],
+    ['2023-02-02', '2 February 2023'],
+    ['2023-02-11', '11 February 2023'],
+    ['2023-01-31', '31 January 2023'],
+    ['2026-12-25T23:59:00', '25 December 2026']
+  ])(
+    'should write %s as %s, with no weekday, ordinal or leading zero',
+    (value, expected) => {
+      expect(formatDate(value)).toBe(expected)
+    }
+  )
 
-  it('should spell out the month and abbreviate the weekday', () => {
-    expect(formatDate('2023-09-21')).toBe('Thu 21st September 2023')
+  it.each([
+    [0, 'January'],
+    [1, 'February'],
+    [2, 'March'],
+    [3, 'April'],
+    [4, 'May'],
+    [5, 'June'],
+    [6, 'July'],
+    [7, 'August'],
+    [8, 'September'],
+    [9, 'October'],
+    [10, 'November'],
+    [11, 'December']
+  ])('should write month %i as %s', (month, name) => {
+    expect(formatDate(new Date(2026, month, 15))).toBe(`15 ${name} 2026`)
   })
 
   it('should keep the day of a leap day', () => {
-    expect(formatDate('2024-02-29')).toBe('Thu 29th February 2024')
+    expect(formatDate('2024-02-29')).toBe('29 February 2024')
   })
 
   describe.each([utc, london, losAngeles])(
@@ -68,9 +80,33 @@ describe('#formatDate', () => {
     }
   )
 
-  describe('With a value that is not a date', () => {
-    it.each(['not a date', '', '2023-02-31', '2023-13-45', '2023-00-10'])(
-      'should throw a RangeError for %j',
+  describe('With a missing value', () => {
+    it.each([null, undefined, ''])(
+      'should give the en dash placeholder for %j',
+      (value) => {
+        expect(formatDate(value)).toBe('–')
+      }
+    )
+
+    it.each(['Not set', '', 'n/a'])(
+      'should give a noValuePlaceholder of %j',
+      (noValuePlaceholder) => {
+        expect(formatDate(undefined, { noValuePlaceholder })).toBe(
+          noValuePlaceholder
+        )
+      }
+    )
+
+    it('should ignore noValuePlaceholder for a valid date', () => {
+      expect(formatDate(isoDate, { noValuePlaceholder: 'none' })).toBe(
+        formattedDate
+      )
+    })
+  })
+
+  describe('With a value that is present but not a date', () => {
+    it.each(['not a date', '2023-02-31', '2023-13-45', '2023-00-10'])(
+      'should throw a RangeError for %j, not give the placeholder',
       (value) => {
         expect(() => formatDate(value)).toThrow(RangeError)
       }
@@ -80,8 +116,8 @@ describe('#formatDate', () => {
       expect(() => formatDate(new Date('nope'))).toThrow(RangeError)
     })
 
-    it.each([null, undefined, 5, {}])(
-      'should throw a TypeError for %j',
+    it.each([5, Date.now(), {}])(
+      'should throw a TypeError for %j, so a number is not read as a timestamp',
       (value) => {
         expect(() => formatDate(value)).toThrow(TypeError)
       }
@@ -171,38 +207,6 @@ describe('#formatDateTime', () => {
     })
   })
 
-  describe('With dateOnly', () => {
-    it.each([
-      ['2026-09-01', '1 September 2026'],
-      ['2027-03-01', '1 March 2027'],
-      ['2023-02-11', '11 February 2023'],
-      ['2026-12-25T23:59:00', '25 December 2026']
-    ])('should format %s as %s', (value, expected) => {
-      expect(formatDateTime(value, { dateOnly: true })).toBe(expected)
-    })
-
-    it('should format a Date object', () => {
-      expect(
-        formatDateTime(new Date(2026, 8, 1, 10, 30), { dateOnly: true })
-      ).toBe('1 September 2026')
-    })
-
-    it('should combine with shortMonth', () => {
-      expect(
-        formatDateTime(new Date(2026, 8, 1, 10, 30), {
-          dateOnly: true,
-          shortMonth: true
-        })
-      ).toBe('1 Sep 2026')
-    })
-
-    it('should still throw for an invalid date', () => {
-      expect(() => formatDateTime('2023-02-31', { dateOnly: true })).toThrow(
-        RangeError
-      )
-    })
-  })
-
   describe.each([
     [utc, julyTimestamp, '15 July 2026 at 08:30'],
     [london, julyTimestamp, '15 July 2026 at 09:30'],
@@ -231,7 +235,7 @@ describe('#formatDateTime', () => {
     )
 
     it('should give the placeholder in every format', () => {
-      expect(formatDateTime(null, { dateOnly: true })).toBe('–')
+      expect(formatDateTime(null, { noValuePlaceholder: '–' })).toBe('–')
       expect(formatDateTime(null, { shortMonth: true })).toBe('–')
     })
 
