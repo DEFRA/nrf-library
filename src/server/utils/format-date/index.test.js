@@ -1,8 +1,11 @@
-import { formatDate } from './index.js'
+import { formatDate, formatDateTime } from './index.js'
 
 const isoDate = '2023-02-01'
 const isoDateTime = '2023-02-01T11:40:02.242'
 const formattedDate = 'Wed 1st February 2023'
+const utc = 'UTC'
+const london = 'Europe/London'
+const losAngeles = 'America/Los_Angeles'
 
 describe('#formatDate', () => {
   it('should format an ISO date string as expected', () => {
@@ -40,7 +43,7 @@ describe('#formatDate', () => {
     expect(formatDate('2024-02-29')).toBe('Thu 29th February 2024')
   })
 
-  describe.each(['UTC', 'Europe/London', 'America/Los_Angeles'])(
+  describe.each([utc, london, losAngeles])(
     'In the %s time zone',
     (timeZone) => {
       beforeAll(() => {
@@ -81,6 +84,94 @@ describe('#formatDate', () => {
       'should throw a TypeError for %j',
       (value) => {
         expect(() => formatDate(value)).toThrow(TypeError)
+      }
+    )
+  })
+})
+
+describe('#formatDateTime', () => {
+  const localDateTime = '2026-01-08T08:35:00'
+  const formattedDateTime = '8 Jan 2026 at 08:35'
+  const formattedMidnight = '8 Jan 2026 at 00:00'
+  const julyTimestamp = '2026-07-15T08:30:00.000Z'
+  const januaryTimestamp = '2026-01-15T08:30:00.000Z'
+
+  it('should format an ISO date and time string as expected', () => {
+    expect(formatDateTime(localDateTime)).toBe(formattedDateTime)
+  })
+
+  it('should format a Date object as expected', () => {
+    expect(formatDateTime(new Date(2026, 0, 8, 8, 35))).toBe(formattedDateTime)
+  })
+
+  it('should format an afternoon time on the 24 hour clock', () => {
+    expect(formatDateTime(new Date(2026, 0, 8, 15, 5))).toBe(
+      '8 Jan 2026 at 15:05'
+    )
+  })
+
+  it('should pad the hour and minutes', () => {
+    expect(formatDateTime(new Date(2026, 0, 8, 0, 0))).toBe(formattedMidnight)
+  })
+
+  it.each([
+    [0, 'Jan'],
+    [1, 'Feb'],
+    [2, 'Mar'],
+    [3, 'Apr'],
+    [4, 'May'],
+    [5, 'Jun'],
+    [6, 'Jul'],
+    [7, 'Aug'],
+    [8, 'Sep'],
+    [9, 'Oct'],
+    [10, 'Nov'],
+    [11, 'Dec']
+  ])('should abbreviate month %i to %s', (month, abbreviation) => {
+    expect(formatDateTime(new Date(2026, month, 15, 12, 0))).toBe(
+      `15 ${abbreviation} 2026 at 12:00`
+    )
+  })
+
+  it('should format a date-only string as local midnight', () => {
+    expect(formatDateTime('2026-01-08')).toBe(formattedMidnight)
+  })
+
+  describe.each([
+    [utc, julyTimestamp, '15 Jul 2026 at 08:30'],
+    [london, julyTimestamp, '15 Jul 2026 at 09:30'],
+    [london, januaryTimestamp, '15 Jan 2026 at 08:30'],
+    [losAngeles, julyTimestamp, '15 Jul 2026 at 01:30']
+  ])('In the %s time zone', (timeZone, timestamp, expected) => {
+    beforeAll(() => {
+      vi.stubEnv('TZ', timeZone)
+    })
+
+    afterAll(() => {
+      vi.unstubAllEnvs()
+    })
+
+    it(`should show ${timestamp} as local time`, () => {
+      expect(formatDateTime(timestamp)).toBe(expected)
+    })
+  })
+
+  describe('With a value that is not a date', () => {
+    it.each(['not a date', '', '2026-02-31'])(
+      'should throw a RangeError for %j',
+      (value) => {
+        expect(() => formatDateTime(value)).toThrow(RangeError)
+      }
+    )
+
+    it('should throw a RangeError for an invalid Date', () => {
+      expect(() => formatDateTime(new Date('nope'))).toThrow(RangeError)
+    })
+
+    it.each([null, undefined, 5, {}])(
+      'should throw a TypeError for %j',
+      (value) => {
+        expect(() => formatDateTime(value)).toThrow(TypeError)
       }
     )
   })

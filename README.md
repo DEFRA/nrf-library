@@ -11,7 +11,8 @@ Shared library for NRF projects, installable directly from GitHub.
 - [formatCurrencyPrecise](./src/server/utils/format-currency-precise/index.js) - formats a currency value with up to four decimal places, for levy figures that need more precision than whole pence
 - [formatCurrency](./src/server/utils/format-currency/index.js) - formats a currency value with two decimal places (sits beside `formatCurrencyPrecise`; registered as a Nunjucks filter by nrf-frontend and nrf-admin-frontend). Takes an options object (`locale`, `currency`, `hideZeroPence`); set `hideZeroPence: true` to drop the pence from whole-pound amounts (£21,650 rather than £21,650.00)
 - [formatDate](./src/server/utils/format-date/index.js) - formats a date in the GOV.UK style, e.g. `Wed 1st February 2023`
-- [addressAnswerHtml](./src/server/utils/address-answer-html/index.js) - the request to use address as summary list html, one escaped line per saved value; used by nrf-frontend's answer pages and nrf-admin-frontend's quote page
+- [formatDateTime](./src/server/utils/format-date/index.js) - formats a date and time with an abbreviated month, e.g. `8 Sep 2026 at 08:35`, in the process's local time zone
+- [formatAddress](./src/server/utils/format-address/index.js) - the request to use address, one value per line with blanks dropped: escaped summary list html by default, or plain text joined by commas with `{ singleLine: true }`; used by nrf-frontend's answer pages and nrf-admin-frontend's quote page
 - [yesNo](./src/server/utils/yes-no/index.js) - the display text (`Yes` / `No`) of a stored boolean answer, from `yesNoOptions`; undefined when the answer was not given
 - [getGitHash](./src/server/utils/git-hash/index.js) - resolves the deployed git hash from the `GIT_HASH` env var or the `.git-hash` file written by CI
 

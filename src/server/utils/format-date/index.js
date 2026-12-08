@@ -63,6 +63,20 @@ function toDate(value) {
 }
 
 /**
+ * @param {Date | string} value
+ * @returns {Date}
+ * @throws {TypeError} if the value is neither a Date nor a string
+ * @throws {RangeError} if the value is not a valid date
+ */
+function toValidDate(value) {
+  const date = toDate(value)
+  if (Number.isNaN(date.getTime())) {
+    throw new RangeError(`Invalid date: ${value}`)
+  }
+  return date
+}
+
+/**
  * Format a date in the GOV.UK style, for example 'Wed 1st February 2023', in
  * the time zone of the running process.
  *
@@ -72,14 +86,33 @@ function toDate(value) {
  * @throws {RangeError} if the value is not a valid date
  */
 export function formatDate(value) {
-  const date = toDate(value)
-  if (Number.isNaN(date.getTime())) {
-    throw new RangeError(`Invalid date: ${value}`)
-  }
+  const date = toValidDate(value)
 
   const weekday = weekdays[date.getDay()]
   const day = withOrdinal(date.getDate())
   const month = months[date.getMonth()]
 
   return `${weekday} ${day} ${month} ${date.getFullYear()}`
+}
+
+// Hand-rolled from the shared month names, not Intl, so the output ('Sep',
+// never 'Sept') can't change with the Node build's ICU data. It reads the
+// process's local time: callers that need UK time convert before calling.
+/**
+ * Format a date and time with an abbreviated month, for example
+ * '8 Sep 2026 at 08:35', in the time zone of the running process.
+ *
+ * @param {Date | string} value - the date, or an ISO 8601 date string
+ * @returns {string} the formatted date and time string
+ * @throws {TypeError} if the value is neither a Date nor a string
+ * @throws {RangeError} if the value is not a valid date
+ */
+export function formatDateTime(value) {
+  const date = toValidDate(value)
+
+  const month = months[date.getMonth()].slice(0, 3)
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+
+  return `${date.getDate()} ${month} ${date.getFullYear()} at ${hours}:${minutes}`
 }
