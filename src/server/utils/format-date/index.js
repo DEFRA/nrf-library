@@ -1,20 +1,85 @@
-import { format, isDate, parseISO } from 'date-fns'
+const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/
+
+const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const months = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December'
+]
+const ordinalSuffixes = { 1: 'st', 2: 'nd', 3: 'rd' }
 
 /**
- * Format a date with date-fns, defaulting to the GOV.UK-style
- * 'EEE do MMMM yyyy' (for example 'Wed 1st February 2023').
- *
- * Byte-identical between nrf-frontend and nrf-admin-frontend (where it is
- * registered as a Nunjucks filter). nrf-admin-frontend additionally keeps a
- * local formatDateTime variant.
- *
- * @param {Date | string} value - the date to format
- * @param {string} [formattedDateStr='EEE do MMMM yyyy'] - date-fns format
- * string
- * @returns {string} the formatted date string
+ * @param {number} day - day of the month
+ * @returns {string} the day with its English ordinal suffix, e.g. '1st'
  */
-export function formatDate(value, formattedDateStr = 'EEE do MMMM yyyy') {
-  const date = isDate(value) ? value : parseISO(value)
+function withOrdinal(day) {
+  const lastTwo = day % 100
+  if (lastTwo >= 11 && lastTwo <= 13) {
+    return `${day}th`
+  }
+  return `${day}${ordinalSuffixes[day % 10] ?? 'th'}`
+}
 
-  return format(date, formattedDateStr)
+/**
+ * A date-only string ('2023-02-01') is read as midnight local time, so it
+ * keeps its day in every time zone; new Date() would read it as UTC. A day
+ * that does not exist, such as '2023-02-31', is invalid rather than rolled
+ * over into the next month.
+ * @param {string} value
+ * @returns {Date}
+ */
+function parseDateOnly(value) {
+  const [, year, month, day] = dateOnly.exec(value).map(Number)
+  const date = new Date(year, month - 1, day)
+  date.setFullYear(year)
+  const exists =
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+  return exists ? date : new Date(NaN)
+}
+
+/**
+ * @param {Date | string} value
+ * @returns {Date}
+ */
+function toDate(value) {
+  if (value instanceof Date) {
+    return value
+  }
+  if (typeof value !== 'string') {
+    throw new TypeError(`Expected a Date or a date string, got ${typeof value}`)
+  }
+  return dateOnly.test(value) ? parseDateOnly(value) : new Date(value)
+}
+
+/**
+ * Format a date in the GOV.UK style, for example 'Wed 1st February 2023', in
+ * the time zone of the running process.
+ *
+ * @param {Date | string} value - the date, or an ISO 8601 date string
+ * @returns {string} the formatted date string
+ * @throws {TypeError} if the value is neither a Date nor a string
+ * @throws {RangeError} if the value is not a valid date
+ */
+export function formatDate(value) {
+  const date = toDate(value)
+  if (Number.isNaN(date.getTime())) {
+    throw new RangeError(`Invalid date: ${value}`)
+  }
+
+  const weekday = weekdays[date.getDay()]
+  const day = withOrdinal(date.getDate())
+  const month = months[date.getMonth()]
+
+  return `${weekday} ${day} ${month} ${date.getFullYear()}`
 }

@@ -7,3 +7,7 @@ export const planningTypeOptions = [
   { value: 'outline-planning-permission', text: 'Outline planning permission' },
   { value: 'other', text: 'Other' }
 ]
+
+export const planningTypeLabels = new Map(
+  planningTypeOptions.map(({ value, text }) => [value, text])
+)
