@@ -91,10 +91,11 @@ describe('#formatDate', () => {
 
 describe('#formatDateTime', () => {
   const localDateTime = '2026-01-08T08:35:00'
-  const formattedDateTime = '8 Jan 2026 at 08:35'
-  const formattedMidnight = '8 Jan 2026 at 00:00'
+  const formattedDateTime = '8 January 2026 at 08:35'
+  const formattedMidnight = '8 January 2026 at 00:00'
   const julyTimestamp = '2026-07-15T08:30:00.000Z'
   const januaryTimestamp = '2026-01-15T08:30:00.000Z'
+  const shortMonth = { shortMonth: true }
 
   it('should format an ISO date and time string as expected', () => {
     expect(formatDateTime(localDateTime)).toBe(formattedDateTime)
@@ -106,7 +107,7 @@ describe('#formatDateTime', () => {
 
   it('should format an afternoon time on the 24 hour clock', () => {
     expect(formatDateTime(new Date(2026, 0, 8, 15, 5))).toBe(
-      '8 Jan 2026 at 15:05'
+      '8 January 2026 at 15:05'
     )
   })
 
@@ -115,21 +116,21 @@ describe('#formatDateTime', () => {
   })
 
   it.each([
-    [0, 'Jan'],
-    [1, 'Feb'],
-    [2, 'Mar'],
-    [3, 'Apr'],
+    [0, 'January'],
+    [1, 'February'],
+    [2, 'March'],
+    [3, 'April'],
     [4, 'May'],
-    [5, 'Jun'],
-    [6, 'Jul'],
-    [7, 'Aug'],
-    [8, 'Sep'],
-    [9, 'Oct'],
-    [10, 'Nov'],
-    [11, 'Dec']
-  ])('should abbreviate month %i to %s', (month, abbreviation) => {
+    [5, 'June'],
+    [6, 'July'],
+    [7, 'August'],
+    [8, 'September'],
+    [9, 'October'],
+    [10, 'November'],
+    [11, 'December']
+  ])('should write month %i as %s', (month, name) => {
     expect(formatDateTime(new Date(2026, month, 15, 12, 0))).toBe(
-      `15 ${abbreviation} 2026 at 12:00`
+      `15 ${name} 2026 at 12:00`
     )
   })
 
@@ -137,11 +138,74 @@ describe('#formatDateTime', () => {
     expect(formatDateTime('2026-01-08')).toBe(formattedMidnight)
   })
 
+  describe('With shortMonth', () => {
+    it('should abbreviate the month', () => {
+      expect(formatDateTime(localDateTime, shortMonth)).toBe(
+        '8 Jan 2026 at 08:35'
+      )
+    })
+
+    it.each([
+      [0, 'Jan'],
+      [1, 'Feb'],
+      [2, 'Mar'],
+      [3, 'Apr'],
+      [4, 'May'],
+      [5, 'Jun'],
+      [6, 'Jul'],
+      [7, 'Aug'],
+      [8, 'Sep'],
+      [9, 'Oct'],
+      [10, 'Nov'],
+      [11, 'Dec']
+    ])('should abbreviate month %i to %s', (month, abbreviation) => {
+      expect(formatDateTime(new Date(2026, month, 15, 12, 0), shortMonth)).toBe(
+        `15 ${abbreviation} 2026 at 12:00`
+      )
+    })
+
+    it('should be off when false', () => {
+      expect(formatDateTime(localDateTime, { shortMonth: false })).toBe(
+        formattedDateTime
+      )
+    })
+  })
+
+  describe('With dateOnly', () => {
+    it.each([
+      ['2026-09-01', '1 September 2026'],
+      ['2027-03-01', '1 March 2027'],
+      ['2023-02-11', '11 February 2023'],
+      ['2026-12-25T23:59:00', '25 December 2026']
+    ])('should format %s as %s', (value, expected) => {
+      expect(formatDateTime(value, { dateOnly: true })).toBe(expected)
+    })
+
+    it('should format a Date object', () => {
+      expect(
+        formatDateTime(new Date(2026, 8, 1, 10, 30), { dateOnly: true })
+      ).toBe('1 September 2026')
+    })
+
+    it('should combine with shortMonth', () => {
+      expect(
+        formatDateTime(new Date(2026, 8, 1, 10, 30), {
+          dateOnly: true,
+          shortMonth: true
+        })
+      ).toBe('1 Sep 2026')
+    })
+
+    it('should still give the placeholder for an invalid date', () => {
+      expect(formatDateTime('2023-02-31', { dateOnly: true })).toBe('–')
+    })
+  })
+
   describe.each([
-    [utc, julyTimestamp, '15 Jul 2026 at 08:30'],
-    [london, julyTimestamp, '15 Jul 2026 at 09:30'],
-    [london, januaryTimestamp, '15 Jan 2026 at 08:30'],
-    [losAngeles, julyTimestamp, '15 Jul 2026 at 01:30']
+    [utc, julyTimestamp, '15 July 2026 at 08:30'],
+    [london, julyTimestamp, '15 July 2026 at 09:30'],
+    [london, januaryTimestamp, '15 January 2026 at 08:30'],
+    [losAngeles, julyTimestamp, '15 July 2026 at 01:30']
   ])('In the %s time zone', (timeZone, timestamp, expected) => {
     beforeAll(() => {
       vi.stubEnv('TZ', timeZone)
@@ -156,23 +220,41 @@ describe('#formatDateTime', () => {
     })
   })
 
-  describe('With a value that is not a date', () => {
-    it.each(['not a date', '', '2026-02-31'])(
-      'should throw a RangeError for %j',
-      (value) => {
-        expect(() => formatDateTime(value)).toThrow(RangeError)
-      }
-    )
-
-    it('should throw a RangeError for an invalid Date', () => {
-      expect(() => formatDateTime(new Date('nope'))).toThrow(RangeError)
+  describe('With a missing or invalid value', () => {
+    it.each([
+      null,
+      undefined,
+      '',
+      'not a date',
+      '2026-02-31',
+      new Date('nope'),
+      5,
+      {}
+    ])('should give the en dash placeholder for %j', (value) => {
+      expect(formatDateTime(value)).toBe('–')
     })
 
-    it.each([null, undefined, 5, {}])(
-      'should throw a TypeError for %j',
-      (value) => {
-        expect(() => formatDateTime(value)).toThrow(TypeError)
+    it('should give the placeholder in every format', () => {
+      expect(formatDateTime(null, { dateOnly: true })).toBe('–')
+      expect(formatDateTime(null, { shortMonth: true })).toBe('–')
+    })
+
+    it.each(['Not created', '', 'n/a'])(
+      'should give a noValuePlaceholder of %j',
+      (noValuePlaceholder) => {
+        expect(formatDateTime(undefined, { noValuePlaceholder })).toBe(
+          noValuePlaceholder
+        )
+        expect(formatDateTime('not a date', { noValuePlaceholder })).toBe(
+          noValuePlaceholder
+        )
       }
     )
+
+    it('should ignore noValuePlaceholder for a valid date', () => {
+      expect(
+        formatDateTime('2026-01-08T08:35:00', { noValuePlaceholder: 'none' })
+      ).toBe('8 January 2026 at 08:35')
+    })
   })
 })

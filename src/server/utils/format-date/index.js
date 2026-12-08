@@ -77,6 +77,24 @@ function toValidDate(value) {
 }
 
 /**
+ * @param {unknown} value
+ * @returns {Date | null} the date, or null when the value is missing or not a valid date
+ */
+function toValidDateOrNull(value) {
+  if (value === null || value === undefined || value === '') {
+    return null
+  }
+  try {
+    return toValidDate(value)
+  } catch (error) {
+    if (error instanceof TypeError || error instanceof RangeError) {
+      return null
+    }
+    throw error
+  }
+}
+
+/**
  * Format a date in the GOV.UK style, for example 'Wed 1st February 2023', in
  * the time zone of the running process.
  *
@@ -99,20 +117,38 @@ export function formatDate(value) {
 // never 'Sept') can't change with the Node build's ICU data. It reads the
 // process's local time: callers that need UK time convert before calling.
 /**
- * Format a date and time with an abbreviated month, for example
- * '8 Sep 2026 at 08:35', in the time zone of the running process.
+ * Format a date and time with the full month name, for example
+ * '8 September 2026 at 08:35', in the time zone of the running process. With
+ * `dateOnly` it is the GOV.UK style date, '8 September 2026'.
  *
- * @param {Date | string} value - the date, or an ISO 8601 date string
- * @returns {string} the formatted date and time string
- * @throws {TypeError} if the value is neither a Date nor a string
- * @throws {RangeError} if the value is not a valid date
+ * A missing or invalid value gives the placeholder rather than throwing, so a
+ * template can show an optional date without a guard.
+ *
+ * @param {Date | string | null | undefined} value - the date, or an ISO 8601 date string
+ * @param {object} [options]
+ * @param {boolean} [options.shortMonth=false] - abbreviate the month to three letters, '8 Sep 2026 at 08:35'
+ * @param {boolean} [options.dateOnly=false] - leave out the time
+ * @param {string} [options.noValuePlaceholder='–'] - what to return for a missing or invalid value
+ * @returns {string} the formatted date and time string, or the placeholder
  */
-export function formatDateTime(value) {
-  const date = toValidDate(value)
+export function formatDateTime(
+  value,
+  { shortMonth = false, dateOnly = false, noValuePlaceholder = '–' } = {}
+) {
+  const date = toValidDateOrNull(value)
+  if (date === null) {
+    return noValuePlaceholder
+  }
 
-  const month = months[date.getMonth()].slice(0, 3)
+  const monthName = months[date.getMonth()]
+  const month = shortMonth ? monthName.slice(0, 3) : monthName
+  const formattedDate = `${date.getDate()} ${month} ${date.getFullYear()}`
+  if (dateOnly) {
+    return formattedDate
+  }
+
   const hours = String(date.getHours()).padStart(2, '0')
   const minutes = String(date.getMinutes()).padStart(2, '0')
 
-  return `${date.getDate()} ${month} ${date.getFullYear()} at ${hours}:${minutes}`
+  return `${formattedDate} at ${hours}:${minutes}`
 }
