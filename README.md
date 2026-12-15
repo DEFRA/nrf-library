@@ -60,3 +60,4 @@ Red line boundary errors and constants are under `src/server/constants`:
 - [yesNoOptions](./src/server/constants/yes-no-options/index.js) - the items of a yes/no radios question, re-exported by each nrf-frontend yes/no page's `options.js`
 - [organisationRelationshipTypes and requestToUseUserTypes](./src/server/constants/request-to-use-user-types/index.js) - the lowercase relationship types nrf-backend saves (`employee`, `agent`), and with `individual` the user types nrf-frontend resolves from the Defra ID relationship
 - [QUOTE_ACCESS_STATUS](./src/server/constants/quote-access-status/index.js) - the quote access token outcome contract shared by nrf-backend and nrf-frontend
+- [INTERNAL_STAFF_ACCESS_TYPES](./src/server/constants/internal-staff-access-types/index.js) - the kinds of internal staff access shared by nrf-backend, nrf-frontend and nrf-admin-frontend
