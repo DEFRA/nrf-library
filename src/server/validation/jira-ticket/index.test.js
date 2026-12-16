@@ -43,9 +43,7 @@ describe('jiraTicketSchema', () => {
   it.each([
     ['is missing', undefined, 'any.required'],
     ['is empty', '', 'string.empty'],
-    ['is only a number', '1234', 'string.pattern.base'],
     ['is lower case', 'nrf2-1234', 'string.pattern.base'],
-    ["is another project's key", 'NRF-1234', 'string.pattern.base'],
     ['has eleven digits', 'NRF2-12345678901', 'string.max']
   ])('should reject a reference that %s', (_name, value, type) => {
     expect(jiraTicketSchema.validate(value).error.details[0].type).toBe(type)

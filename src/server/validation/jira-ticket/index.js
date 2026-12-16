@@ -1,6 +1,5 @@
 import joi from 'joi'
 
-// A Jira issue key of the NRF2 project: 'NRF2-' followed by one to ten digits
 export const jiraTicketPattern = /^NRF2-\d{1,10}$/
 
 export const maxJiraTicketLength = 15
@@ -13,6 +12,7 @@ export const maxJiraTicketLength = 15
 export const jiraTicketSchema = joi
   .string()
   .trim()
+  // Checked before the pattern, so an over-long key fails as too long
   .max(maxJiraTicketLength)
   .pattern(jiraTicketPattern)
   .required()
