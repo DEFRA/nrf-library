@@ -1,8 +1,16 @@
 import joi from 'joi'
 
-export const jiraTicketPattern = /^NRF2-\d{1,10}$/
+const jiraProjectPrefix = 'NRF2-'
 
+/**
+ * The longest reference that is stored. The pattern takes its digit count from
+ * this length, so the two cannot drift apart.
+ */
 export const maxJiraTicketLength = 15
+
+export const jiraTicketPattern = new RegExp(
+  `^${jiraProjectPrefix}\\d{1,${maxJiraTicketLength - jiraProjectPrefix.length}}$`
+)
 
 /**
  * A Jira ticket reference in upper case, like NRF2-1234. A form that words its
