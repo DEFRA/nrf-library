@@ -50,6 +50,7 @@ Shared Joi schemas and patterns are under `src/server/validation`. Fragments a f
 - [levy-calculation](./src/server/validation/levy-calculation/index.js) - `levyCalculationSchema`: the levy the impact assessor recalculates for request to use, which nrf-frontend keeps in the session (forking `calculationDate` with `.raw()`) and nrf-backend saves; plus `levyCalculationFields`, `currencySchema` and `modelVersionSchema`, which nrf-backend's quote results schema also uses
 - [request-to-use](./src/server/validation/request-to-use/index.js) - `commitmentCertificateSchema`: the payload nrf-frontend sends and nrf-backend validates when request to use is completed, and each of its parts (`requestToUseUserSchema`, `requestToUseOrganisationSchema`, `developerFullNameSchema`, `amendmentSchema`, `requestToUseQuoteAnswersSchema`)
 - [boundary-check](./src/server/validation/boundary-check/index.js) - the impact assessor's boundary-check response object (a loose wire-format check for nrf-backend and the detailed shape nrf-frontend saves to session)
+- [jira-ticket](./src/server/validation/jira-ticket/index.js) - `jiraTicketSchema`, `jiraTicketPattern` and `maxJiraTicketLength`: a Jira ticket reference in upper case, `NRF2-` plus one to ten digits (at most 15 characters), as nrf-admin-frontend's forms accept it and nrf-backend stores it
 
 ## Constants
 
