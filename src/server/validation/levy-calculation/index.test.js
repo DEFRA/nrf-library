@@ -1,9 +1,9 @@
 import {
   currencySchema,
   levyCalculationSchema,
-  maxInteger,
   modelVersionSchema
 } from './index.js'
+import { maxInteger } from '../positive-integer/index.js'
 
 const calculationDate = '2026-11-02T10:15:00.000Z'
 

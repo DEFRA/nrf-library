@@ -7,8 +7,10 @@ import {
   requestToUseQuoteAnswersSchema,
   requestToUseUserSchema
 } from './index.js'
-
-const originalNrlReference = 'NRL-000123'
+import {
+  malformedNrlReference,
+  originalNrlReference
+} from '../../../test-utils/fixtures/references.js'
 
 const user = {
   defraId: '27d48d6c-6e94-f011-b4cc-000d3ac28f39',
@@ -175,7 +177,11 @@ describe('amendmentSchema', () => {
     ],
     [
       'a malformed original reference',
-      { isAmendment: true, isOriginalNrl: true, originalNrlReference: 'NRL-1' },
+      {
+        isAmendment: true,
+        isOriginalNrl: true,
+        originalNrlReference: malformedNrlReference
+      },
       'originalNrlReference',
       'string.pattern.base'
     ]

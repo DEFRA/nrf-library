@@ -4,6 +4,7 @@ import { boundaryCheckResponseSchema, boundaryGeojsonSchema } from './index.js'
 
 const validEdp = {
   label: 'Norfolk Fens east',
+  edpId: 1,
   overlap_area_ha: 12.5,
   overlap_area_sqm: 125000,
   overlap_percentage: 34.2
@@ -71,7 +72,7 @@ describe('boundaryGeojsonSchema', () => {
   it('accepts an EDP item without overlap figures', () => {
     const { error } = boundaryGeojsonSchema.validate({
       ...validBoundaryCheck,
-      intersectingEdps: [{ label: 'Norfolk Fens east' }]
+      intersectingEdps: [{ label: validEdp.label, edpId: validEdp.edpId }]
     })
     expect(error).toBeUndefined()
   })
@@ -92,11 +93,19 @@ describe('boundaryGeojsonSchema', () => {
     expect(error).toBeUndefined()
   })
 
-  it('rejects an EDP item missing label', () => {
-    const { label: _, ...rest } = validEdp
+  it.each(['label', 'edpId'])('rejects an EDP item missing %s', (field) => {
+    const { [field]: _, ...rest } = validEdp
     const { error } = boundaryGeojsonSchema.validate({
       ...validBoundaryCheck,
       intersectingEdps: [rest]
+    })
+    expect(error).toBeDefined()
+  })
+
+  it('rejects an EDP id that is not a positive whole number', () => {
+    const { error } = boundaryGeojsonSchema.validate({
+      ...validBoundaryCheck,
+      intersectingEdps: [{ ...validEdp, edpId: 0 }]
     })
     expect(error).toBeDefined()
   })

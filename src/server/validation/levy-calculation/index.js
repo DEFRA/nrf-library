@@ -1,7 +1,5 @@
 import joi from 'joi'
-
-// The largest value of a Postgres INT column, which the levy units are saved to
-export const maxInteger = 2147483647
+import { positiveIntegerSchema } from '../positive-integer/index.js'
 
 /**
  * A levy amount in pounds, to the penny.
@@ -23,7 +21,7 @@ export const modelVersionSchema = joi.number().integer().min(1).required()
 export const levyCalculationFields = {
   calculationDate: joi.date().iso().required(),
   baseChargePerUnit: joi.number().precision(2).positive().required(),
-  units: joi.number().integer().min(1).max(maxInteger).required(),
+  units: positiveIntegerSchema.required(),
   originalBaseAmount: currencySchema,
   originalBaseChargePerUnit: joi.number().precision(2).positive().required()
 }
