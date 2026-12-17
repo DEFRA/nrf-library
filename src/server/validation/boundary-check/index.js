@@ -5,12 +5,14 @@
 // upstream, while the frontend validates the detailed shape before saving
 // it to the user's session.
 import joi from 'joi'
+import { positiveIntegerSchema } from '../positive-integer/index.js'
 
 const requiredGeometryObject = joi.object().required()
 
 const intersectingEdpItem = joi
   .object({
     label: joi.string().required(),
+    edpId: positiveIntegerSchema.required(),
     overlap_area_ha: joi.number(),
     overlap_area_sqm: joi.number(),
     overlap_percentage: joi.number()
@@ -18,8 +20,9 @@ const intersectingEdpItem = joi
   // Kept .unknown(true), and the overlap figures optional, so an additive
   // change to the boundary check API's EDP attributes doesn't 400 users
   // mid-journey — the view already renders each overlap figure
-  // conditionally. label is required: the boundary check API always sends
-  // one on an intersecting EDP.
+  // conditionally. label and edpId are required: the boundary check API
+  // always sends both on an intersecting EDP, and edpId is what later
+  // requests use to say which EDP they are for.
   .unknown(true)
 
 /**
