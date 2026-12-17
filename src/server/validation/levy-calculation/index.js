@@ -4,6 +4,17 @@ import joi from 'joi'
 export const maxInteger = 2147483647
 
 /**
+ * A whole number of at least 1 that fits a Postgres INT column, such as a
+ * count of housing units or an id.
+ * @type {import('joi').NumberSchema}
+ */
+export const positiveIntegerSchema = joi
+  .number()
+  .integer()
+  .min(1)
+  .max(maxInteger)
+
+/**
  * A levy amount in pounds, to the penny.
  * @type {import('joi').NumberSchema}
  */
@@ -23,7 +34,7 @@ export const modelVersionSchema = joi.number().integer().min(1).required()
 export const levyCalculationFields = {
   calculationDate: joi.date().iso().required(),
   baseChargePerUnit: joi.number().precision(2).positive().required(),
-  units: joi.number().integer().min(1).max(maxInteger).required(),
+  units: positiveIntegerSchema.required(),
   originalBaseAmount: currencySchema,
   originalBaseChargePerUnit: joi.number().precision(2).positive().required()
 }
