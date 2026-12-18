@@ -1,5 +1,6 @@
 import joi from 'joi'
 
+import { BOUNDARY_ENTRY_TYPES } from '../../constants/boundary-entry-types/index.js'
 import { planningTypeOptions } from '../../constants/planning-type-options/index.js'
 
 /**
@@ -19,5 +20,5 @@ export const planningTypeSchema = joi
  */
 export const boundaryEntryTypeSchema = joi
   .string()
-  .valid('draw', 'upload')
+  .valid(...Object.values(BOUNDARY_ENTRY_TYPES))
   .required()

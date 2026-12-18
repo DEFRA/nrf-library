@@ -1,22 +1,13 @@
 import {
   currencySchema,
   levyCalculationSchema,
+  maxEdpNameLength,
   modelVersionSchema
 } from './index.js'
 import { maxInteger } from '../positive-integer/index.js'
+import { validLevy as levy } from '../../../test-utils/fixtures/levy-calculation.js'
 
-const calculationDate = '2026-11-02T10:15:00.000Z'
-
-const levy = {
-  calculationDate,
-  provisionalAmount: 21650,
-  inflationAdjustedAmount: 22300.5,
-  originalBaseAmount: 20000,
-  baseChargePerUnit: 2165,
-  originalBaseChargePerUnit: 2000,
-  calculatorVersion: 1,
-  units: 10
-}
+const { calculationDate } = levy
 
 describe('currencySchema', () => {
   it.each([0, 12.34])('should accept %s', (value) => {
@@ -57,6 +48,14 @@ describe('levyCalculationSchema', () => {
     expect(schema.validate(levy).value.calculationDate).toBe(calculationDate)
   })
 
+  it('should accept an EDP name of 255 characters', () => {
+    expect(maxEdpNameLength).toBe(255)
+    expect(
+      levyCalculationSchema.validate({ ...levy, edpName: 'x'.repeat(255) })
+        .error
+    ).toBeUndefined()
+  })
+
   it('should accept fields neither service records', () => {
     const { error, value } = levyCalculationSchema.validate({
       ...levy,
@@ -77,7 +76,14 @@ describe('levyCalculationSchema', () => {
     ],
     ['there are no units', { units: 0 }],
     ['the units do not fit the database column', { units: maxInteger + 1 }],
-    ['the calculator version is missing', { calculatorVersion: undefined }]
+    ['the calculator version is missing', { calculatorVersion: undefined }],
+    ['the EDP id is missing', { edpId: undefined }],
+    ['the EDP id is not positive', { edpId: 0 }],
+    ['the EDP name is missing', { edpName: undefined }],
+    [
+      'the EDP name does not fit the database column',
+      { edpName: 'x'.repeat(256) }
+    ]
   ])('should reject a levy calculation when %s', (_name, overrides) => {
     expect(
       levyCalculationSchema.validate({ ...levy, ...overrides }).error

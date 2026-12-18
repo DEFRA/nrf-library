@@ -11,6 +11,11 @@ import {
   malformedNrlReference,
   originalNrlReference
 } from '../../../test-utils/fixtures/references.js'
+import {
+  validBoundaryCheck,
+  validEdp
+} from '../../../test-utils/fixtures/boundary-check.js'
+import { validLevy } from '../../../test-utils/fixtures/levy-calculation.js'
 
 const user = {
   defraId: '27d48d6c-6e94-f011-b4cc-000d3ac28f39',
@@ -27,18 +32,20 @@ const organisation = {
 
 const quote = { planningType: 'full-planning-permission' }
 
+const drawnBoundary = {
+  boundaryEntryType: 'draw',
+  boundaryGeojson: validBoundaryCheck
+}
+
+const uploadedBoundary = {
+  boundaryEntryType: 'upload',
+  boundaryGeojson: validBoundaryCheck,
+  boundaryFilename: 'site.geojson'
+}
+
 const payload = {
   createCommitmentCertificate: true,
-  levy: {
-    calculationDate: '2026-11-17T12:00:00.000Z',
-    provisionalAmount: 30000,
-    inflationAdjustedAmount: 30000,
-    originalBaseAmount: 30000,
-    baseChargePerUnit: 3000,
-    originalBaseChargePerUnit: 3000,
-    calculatorVersion: 1,
-    units: 10
-  },
+  levy: validLevy,
   user,
   developerFullName: 'Sam Developer',
   address: {
@@ -244,6 +251,51 @@ describe('commitmentCertificateSchema', () => {
     const { error } = commitmentCertificateSchema.validate({
       ...payload,
       createCommitmentCertificate: false
+    })
+
+    expect(error).toBeDefined()
+  })
+
+  it.each([
+    ['the housing units changed', {}],
+    ['a boundary was drawn', { boundary: drawnBoundary }],
+    ['a boundary was uploaded', { boundary: uploadedBoundary }]
+  ])('should accept a re-assessment when %s', (_name, reassessImpact) => {
+    const { error } = commitmentCertificateSchema.validate({
+      ...payload,
+      reassessImpact
+    })
+
+    expect(error).toBeUndefined()
+  })
+
+  it.each([
+    [
+      'an uploaded boundary has no file name',
+      { ...uploadedBoundary, boundaryFilename: undefined }
+    ],
+    [
+      'a drawn boundary has a file name',
+      { ...drawnBoundary, boundaryFilename: uploadedBoundary.boundaryFilename }
+    ],
+    [
+      'the boundary check has no EDP id',
+      {
+        ...drawnBoundary,
+        boundaryGeojson: {
+          ...validBoundaryCheck,
+          intersectingEdps: [{ label: validEdp.label }]
+        }
+      }
+    ],
+    [
+      'the file name is not a safe file name',
+      { ...uploadedBoundary, boundaryFilename: '../../../etc/passwd' }
+    ]
+  ])('should reject a re-assessment when %s', (_name, boundary) => {
+    const { error } = commitmentCertificateSchema.validate({
+      ...payload,
+      reassessImpact: { boundary }
     })
 
     expect(error).toBeDefined()

@@ -1,5 +1,6 @@
 export * from './boundary-errors/index.js'
 export * from './boundary-upload/index.js'
+export * from './boundary-entry-types/index.js'
 export * from './status-codes/index.js'
 export * from './quote-access-status/index.js'
 export * from './planning-type-options/index.js'
