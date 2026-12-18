@@ -11,7 +11,10 @@ import {
   malformedNrlReference,
   originalNrlReference
 } from '../../../test-utils/fixtures/references.js'
-import { validBoundaryCheck } from '../../../test-utils/fixtures/boundary-check.js'
+import {
+  validBoundaryCheck,
+  validEdp
+} from '../../../test-utils/fixtures/boundary-check.js'
 
 const user = {
   defraId: '27d48d6c-6e94-f011-b4cc-000d3ac28f39',
@@ -39,8 +42,8 @@ const payload = {
     originalBaseChargePerUnit: 3000,
     calculatorVersion: 1,
     units: 10,
-    edpId: 1,
-    edpName: 'Norfolk Fens east'
+    edpId: validEdp.edpId,
+    edpName: validEdp.label
   },
   user,
   developerFullName: 'Sam Developer',
@@ -301,7 +304,7 @@ describe('commitmentCertificateSchema', () => {
         boundaryEntryType: 'draw',
         boundaryGeojson: {
           ...validBoundaryCheck,
-          intersectingEdps: [{ label: 'Norfolk Fens east' }]
+          intersectingEdps: [{ label: validEdp.label }]
         }
       }
     ],

@@ -4,6 +4,7 @@ import {
   modelVersionSchema
 } from './index.js'
 import { maxInteger } from '../positive-integer/index.js'
+import { validEdp } from '../../../test-utils/fixtures/boundary-check.js'
 
 const calculationDate = '2026-11-02T10:15:00.000Z'
 
@@ -16,8 +17,8 @@ const levy = {
   originalBaseChargePerUnit: 2000,
   calculatorVersion: 1,
   units: 10,
-  edpId: 1,
-  edpName: 'Norfolk Fens east'
+  edpId: validEdp.edpId,
+  edpName: validEdp.label
 }
 
 describe('currencySchema', () => {
