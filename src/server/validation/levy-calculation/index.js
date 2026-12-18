@@ -14,9 +14,8 @@ export const currencySchema = joi.number().precision(2).min(0).required()
 export const modelVersionSchema = joi.number().integer().min(1).required()
 
 /**
- * The levy calculation fields the impact assessor returns both in a quote's
- * results and when it recalculates the levy for request to use. Each payload
- * adds its own amount and version fields under its own names.
+ * The levy calculation fields levyCalculationSchema is built from. A payload
+ * that holds a levy under other names adds its own amount and version fields.
  */
 export const levyCalculationFields = {
   calculationDate: joi.date().iso().required(),

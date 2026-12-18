@@ -15,6 +15,7 @@ import {
   validBoundaryCheck,
   validEdp
 } from '../../../test-utils/fixtures/boundary-check.js'
+import { validLevy } from '../../../test-utils/fixtures/levy-calculation.js'
 
 const user = {
   defraId: '27d48d6c-6e94-f011-b4cc-000d3ac28f39',
@@ -31,20 +32,20 @@ const organisation = {
 
 const quote = { planningType: 'full-planning-permission' }
 
+const drawnBoundary = {
+  boundaryEntryType: 'draw',
+  boundaryGeojson: validBoundaryCheck
+}
+
+const uploadedBoundary = {
+  boundaryEntryType: 'upload',
+  boundaryGeojson: validBoundaryCheck,
+  boundaryFilename: 'site.geojson'
+}
+
 const payload = {
   createCommitmentCertificate: true,
-  levy: {
-    calculationDate: '2026-11-17T12:00:00.000Z',
-    provisionalAmount: 30000,
-    inflationAdjustedAmount: 30000,
-    originalBaseAmount: 30000,
-    baseChargePerUnit: 3000,
-    originalBaseChargePerUnit: 3000,
-    calculatorVersion: 1,
-    units: 10,
-    edpId: validEdp.edpId,
-    edpName: validEdp.label
-  },
+  levy: validLevy,
   user,
   developerFullName: 'Sam Developer',
   address: {
@@ -257,25 +258,8 @@ describe('commitmentCertificateSchema', () => {
 
   it.each([
     ['the housing units changed', {}],
-    [
-      'a boundary was drawn',
-      {
-        boundary: {
-          boundaryEntryType: 'draw',
-          boundaryGeojson: validBoundaryCheck
-        }
-      }
-    ],
-    [
-      'a boundary was uploaded',
-      {
-        boundary: {
-          boundaryEntryType: 'upload',
-          boundaryGeojson: validBoundaryCheck,
-          boundaryFilename: 'site.geojson'
-        }
-      }
-    ]
+    ['a boundary was drawn', { boundary: drawnBoundary }],
+    ['a boundary was uploaded', { boundary: uploadedBoundary }]
   ])('should accept a re-assessment when %s', (_name, reassessImpact) => {
     const { error } = commitmentCertificateSchema.validate({
       ...payload,
@@ -288,20 +272,16 @@ describe('commitmentCertificateSchema', () => {
   it.each([
     [
       'an uploaded boundary has no file name',
-      { boundaryEntryType: 'upload', boundaryGeojson: validBoundaryCheck }
+      { ...uploadedBoundary, boundaryFilename: undefined }
     ],
     [
       'a drawn boundary has a file name',
-      {
-        boundaryEntryType: 'draw',
-        boundaryGeojson: validBoundaryCheck,
-        boundaryFilename: 'site.geojson'
-      }
+      { ...drawnBoundary, boundaryFilename: uploadedBoundary.boundaryFilename }
     ],
     [
       'the boundary check has no EDP id',
       {
-        boundaryEntryType: 'draw',
+        ...drawnBoundary,
         boundaryGeojson: {
           ...validBoundaryCheck,
           intersectingEdps: [{ label: validEdp.label }]
@@ -309,12 +289,8 @@ describe('commitmentCertificateSchema', () => {
       }
     ],
     [
-      'the file name does not fit the database column',
-      {
-        boundaryEntryType: 'upload',
-        boundaryGeojson: validBoundaryCheck,
-        boundaryFilename: `${'x'.repeat(252)}.kml`
-      }
+      'the file name is not a safe file name',
+      { ...uploadedBoundary, boundaryFilename: '../../../etc/passwd' }
     ]
   ])('should reject a re-assessment when %s', (_name, boundary) => {
     const { error } = commitmentCertificateSchema.validate({
