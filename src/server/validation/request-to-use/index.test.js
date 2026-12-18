@@ -11,6 +11,7 @@ import {
   malformedNrlReference,
   originalNrlReference
 } from '../../../test-utils/fixtures/references.js'
+import { validBoundaryCheck } from '../../../test-utils/fixtures/boundary-check.js'
 
 const user = {
   defraId: '27d48d6c-6e94-f011-b4cc-000d3ac28f39',
@@ -37,7 +38,9 @@ const payload = {
     baseChargePerUnit: 3000,
     originalBaseChargePerUnit: 3000,
     calculatorVersion: 1,
-    units: 10
+    units: 10,
+    edpId: 1,
+    edpName: 'Norfolk Fens east'
   },
   user,
   developerFullName: 'Sam Developer',
@@ -244,6 +247,76 @@ describe('commitmentCertificateSchema', () => {
     const { error } = commitmentCertificateSchema.validate({
       ...payload,
       createCommitmentCertificate: false
+    })
+
+    expect(error).toBeDefined()
+  })
+
+  it.each([
+    ['the housing units changed', {}],
+    [
+      'a boundary was drawn',
+      {
+        boundary: {
+          boundaryEntryType: 'draw',
+          boundaryGeojson: validBoundaryCheck
+        }
+      }
+    ],
+    [
+      'a boundary was uploaded',
+      {
+        boundary: {
+          boundaryEntryType: 'upload',
+          boundaryGeojson: validBoundaryCheck,
+          boundaryFilename: 'site.geojson'
+        }
+      }
+    ]
+  ])('should accept a re-assessment when %s', (_name, reassessImpact) => {
+    const { error } = commitmentCertificateSchema.validate({
+      ...payload,
+      reassessImpact
+    })
+
+    expect(error).toBeUndefined()
+  })
+
+  it.each([
+    [
+      'an uploaded boundary has no file name',
+      { boundaryEntryType: 'upload', boundaryGeojson: validBoundaryCheck }
+    ],
+    [
+      'a drawn boundary has a file name',
+      {
+        boundaryEntryType: 'draw',
+        boundaryGeojson: validBoundaryCheck,
+        boundaryFilename: 'site.geojson'
+      }
+    ],
+    [
+      'the boundary check has no EDP id',
+      {
+        boundaryEntryType: 'draw',
+        boundaryGeojson: {
+          ...validBoundaryCheck,
+          intersectingEdps: [{ label: 'Norfolk Fens east' }]
+        }
+      }
+    ],
+    [
+      'the file name does not fit the database column',
+      {
+        boundaryEntryType: 'upload',
+        boundaryGeojson: validBoundaryCheck,
+        boundaryFilename: `${'x'.repeat(252)}.kml`
+      }
+    ]
+  ])('should reject a re-assessment when %s', (_name, boundary) => {
+    const { error } = commitmentCertificateSchema.validate({
+      ...payload,
+      reassessImpact: { boundary }
     })
 
     expect(error).toBeDefined()

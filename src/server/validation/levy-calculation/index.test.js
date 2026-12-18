@@ -15,7 +15,9 @@ const levy = {
   baseChargePerUnit: 2165,
   originalBaseChargePerUnit: 2000,
   calculatorVersion: 1,
-  units: 10
+  units: 10,
+  edpId: 1,
+  edpName: 'Norfolk Fens east'
 }
 
 describe('currencySchema', () => {
@@ -77,7 +79,14 @@ describe('levyCalculationSchema', () => {
     ],
     ['there are no units', { units: 0 }],
     ['the units do not fit the database column', { units: maxInteger + 1 }],
-    ['the calculator version is missing', { calculatorVersion: undefined }]
+    ['the calculator version is missing', { calculatorVersion: undefined }],
+    ['the EDP id is missing', { edpId: undefined }],
+    ['the EDP id is not positive', { edpId: 0 }],
+    ['the EDP name is missing', { edpName: undefined }],
+    [
+      'the EDP name does not fit the database column',
+      { edpName: 'x'.repeat(256) }
+    ]
   ])('should reject a levy calculation when %s', (_name, overrides) => {
     expect(
       levyCalculationSchema.validate({ ...levy, ...overrides }).error

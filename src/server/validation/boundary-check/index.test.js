@@ -1,22 +1,10 @@
 import joi from 'joi'
 
 import { boundaryCheckResponseSchema, boundaryGeojsonSchema } from './index.js'
-
-const validEdp = {
-  label: 'Norfolk Fens east',
-  edpId: 1,
-  overlap_area_ha: 12.5,
-  overlap_area_sqm: 125000,
-  overlap_percentage: 34.2
-}
-
-const validBoundaryCheck = {
-  boundaryGeometryOriginal: { type: 'Polygon' },
-  boundaryGeometryWgs84: { type: 'Polygon' },
-  intersectingEdps: [validEdp],
-  intersectingExcludedAreas: ['Somerset Levels'],
-  boundaryMetadata: { uprn: '123456789012' }
-}
+import {
+  validBoundaryCheck,
+  validEdp
+} from '../../../test-utils/fixtures/boundary-check.js'
 
 describe('boundaryCheckResponseSchema', () => {
   it('accepts a valid response', () => {

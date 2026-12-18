@@ -2,10 +2,14 @@ import joi from 'joi'
 
 import { organisationRelationshipTypes } from '../../constants/request-to-use-user-types/index.js'
 import { addressSchema } from '../address/index.js'
+import { boundaryGeojsonSchema } from '../boundary-check/index.js'
 import { defraIdSchema } from '../defra-id/index.js'
 import { emailSchema } from '../email/index.js'
 import { levyCalculationSchema } from '../levy-calculation/index.js'
-import { planningTypeSchema } from '../quote-answers/index.js'
+import {
+  boundaryEntryTypeSchema,
+  planningTypeSchema
+} from '../quote-answers/index.js'
 import { referenceParam } from '../reference-patterns/index.js'
 import { sanitizedText } from '../sanitized-text/index.js'
 
@@ -76,6 +80,40 @@ export const requestToUseQuoteAnswersSchema = joi.object({
   planningType: planningTypeSchema
 })
 
+// The length of the quotes.boundary_filename column
+export const maxBoundaryFilenameLength = 255
+
+/**
+ * A boundary the user drew or uploaded in request to use, replacing the
+ * quote's boundary: how it was entered, the boundary check result, and for an
+ * upload the file name. The file name is checked against the safe file name
+ * rule by nrf-backend, which owns that rule.
+ * @type {import('joi').ObjectSchema}
+ */
+export const requestToUseBoundarySchema = joi.object({
+  boundaryEntryType: boundaryEntryTypeSchema,
+  boundaryGeojson: boundaryGeojsonSchema,
+  boundaryFilename: joi
+    .string()
+    .trim()
+    .max(maxBoundaryFilenameLength)
+    .when('boundaryEntryType', {
+      is: 'upload',
+      then: joi.required(),
+      otherwise: joi.forbidden()
+    })
+})
+
+/**
+ * Sent when the user changed the boundary or the housing units in request to
+ * use, so the impact must be assessed again. The boundary is present only when
+ * the user saved a new one; otherwise the quote's saved boundary is assessed.
+ * @type {import('joi').ObjectSchema}
+ */
+export const reassessImpactSchema = joi.object({
+  boundary: requestToUseBoundarySchema.optional()
+})
+
 /**
  * The payload nrf-frontend sends and nrf-backend validates when the user
  * completes request to use and the commitment certificate is created.
@@ -89,5 +127,6 @@ export const commitmentCertificateSchema = joi.object({
   developerFullName: developerFullNameSchema,
   address: addressSchema.required(),
   amendment: amendmentSchema.required(),
-  quote: requestToUseQuoteAnswersSchema.required()
+  quote: requestToUseQuoteAnswersSchema.required(),
+  reassessImpact: reassessImpactSchema.optional()
 })
