@@ -1,0 +1,57 @@
+{
+  "src/server/observability/build-logger/index.js": {
+    "local/no-object-jsdoc-type": {
+      "count": 2
+    }
+  },
+  "src/server/observability/log-formatters/index.js": {
+    "local/no-object-jsdoc-type": {
+      "count": 2
+    }
+  },
+  "src/server/observability/metrics/index.js": {
+    "local/no-object-jsdoc-type": {
+      "count": 1
+    }
+  },
+  "src/server/observability/pulse/index.js": {
+    "local/no-object-jsdoc-type": {
+      "count": 2
+    }
+  },
+  "src/server/observability/request-logger/index.js": {
+    "local/no-object-jsdoc-type": {
+      "count": 3
+    }
+  },
+  "src/server/observability/request-tracing/index.js": {
+    "local/no-object-jsdoc-type": {
+      "count": 1
+    }
+  },
+  "src/server/service-clients/service-headers/index.js": {
+    "local/no-object-jsdoc-type": {
+      "count": 2
+    }
+  },
+  "src/server/service-clients/service-request/index.js": {
+    "local/no-object-jsdoc-type": {
+      "count": 2
+    }
+  },
+  "src/server/validation/boundary-check/index.js": {
+    "local/joi-bounded": {
+      "count": 4
+    }
+  },
+  "src/server/validation/jira-ticket/index.js": {
+    "local/no-path-or-ticket-in-comment": {
+      "count": 1
+    }
+  },
+  "src/server/validation/postcode/index.js": {
+    "local/joi-bounded": {
+      "count": 1
+    }
+  }
+}

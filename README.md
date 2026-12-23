@@ -68,3 +68,11 @@ Red line boundary errors and constants are under `src/server/constants`:
 - [QUOTE_ACCESS_STATUS](./src/server/constants/quote-access-status/index.js) - the quote access token outcome contract shared by nrf-backend and nrf-frontend
 - [INTERNAL_STAFF_ACCESS_TYPES](./src/server/constants/internal-staff-access-types/index.js) - the kinds of internal staff access shared by nrf-backend, nrf-frontend and nrf-admin-frontend
 - [CAPACITY_OUTCOMES](./src/server/constants/capacity-outcomes/index.js) - the capacity check outcome contract nrf-backend returns and nrf-frontend acts on
+
+## Lint and format settings
+
+Each service's tooling config imports these, so the team's settings and its own lint rules live in one place:
+
+- [`@defra/nrf-library/eslint`](./eslint/index.js) - `nrfLintConfig({ mocks, routePaths })`: the team's rules and shared settings, to spread after neostandard's in `eslint.config.js`. Its own rules are `local/joi-bounded` (a Joi string or object with nothing bounding it), `local/no-object-jsdoc-type` (no `{object}` JSDoc types) and `local/no-path-or-ticket-in-comment`. Existing violations go in the repo's `eslint-suppressions.json`
+- [`@defra/nrf-library/prettier`](./prettier.js) - the Prettier settings, for `.prettierrc.js`
+- [`@defra/nrf-library/stylelint`](./stylelint.js) - the stylelint settings, for `stylelint.config.js` (needs `stylelint-config-gds`)

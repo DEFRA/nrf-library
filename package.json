@@ -1,11 +1,14 @@
 {
   "name": "@defra/nrf-library",
-  "version": "5.1.0",
+  "version": "5.2.0",
   "description": "Shared library for NRF projects.",
   "type": "module",
   "main": "index.js",
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.js",
+    "./eslint": "./eslint/index.js",
+    "./prettier": "./prettier.js",
+    "./stylelint": "./stylelint.js"
   },
   "scripts": {
     "test": "TZ=UTC vitest run --coverage",
