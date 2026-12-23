@@ -12,8 +12,9 @@ const formatter = new Intl.NumberFormat('en-GB', {
  *
  * A missing value (null, undefined or an empty string) gives undefined, so a
  * summary list can leave its row out and a table its cell blank rather than
- * show a blank figure. A value that is present but not a number gives 'NaN',
- * as it is a bug in the caller.
+ * show a blank figure. Any other value is read as a number, as the native
+ * formatter reads it, so text that is not numeric gives 'NaN', which is a bug
+ * in the caller.
  *
  * @param {number | string | null | undefined} value - the number, or a numeric string
  * @returns {string | undefined} the formatted number, or undefined for a missing value
