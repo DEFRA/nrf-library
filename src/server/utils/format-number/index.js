@@ -10,6 +10,11 @@ const formatter = new Intl.NumberFormat('en-GB', {
  * keep every decimal place, for example '9,876.25'. Used for counts a page or
  * an email shows in full, such as housing units, and for impact totals.
  *
+ * Nothing is rounded, so pass a stored value rather than one worked out in
+ * JavaScript: a numeric string keeps every digit it holds, while a number
+ * added up in JavaScript shows its rounding noise, as 0.1 + 0.2 gives
+ * '0.30000000000000004'.
+ *
  * A missing value (null, undefined or an empty string) gives undefined, so a
  * summary list can leave its row out and a table its cell blank rather than
  * show a blank figure. Any other value is read as a number, as the native
