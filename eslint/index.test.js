@@ -11,6 +11,16 @@ const configMessage =
 const formatterMessage = "Use `nrf-library`'s `format*` helpers"
 
 describe('nrfLintConfig', () => {
+  it('reads config at module scope only in source', () => {
+    expect(
+      lintMessages({
+        config,
+        code: "const a = config.get('a')",
+        filename: 'src/a.test.js'
+      })
+    ).toEqual([])
+  })
+
   it("turns on the team's own rules", () => {
     const [first] = nrfLintConfig({ mocks: 'reset' })
 
@@ -23,6 +33,7 @@ describe('nrfLintConfig', () => {
     )
     expect(Object.keys(first.plugins.local.rules)).toEqual([
       'joi-bounded',
+      'no-module-scope-config',
       'no-object-jsdoc-type',
       'no-path-or-ticket-in-comment'
     ])
@@ -38,8 +49,8 @@ describe('nrfLintConfig', () => {
     ['an error with no message', 'logger.error(error)', logErrorMessage],
     ['a module-scope config read', "const a = config.get('a')", configMessage],
     [
-      'an exported module-scope config read',
-      "export const a = config.get('a')",
+      'a module-scope config read passed as an argument',
+      "const tracing = createRequestTracing(config.get('tracing.header'))",
       configMessage
     ],
     ['a local date formatter', 'date.toLocaleDateString()', formatterMessage],
@@ -71,6 +82,12 @@ describe('nrfLintConfig', () => {
     ],
     ['test rather than it', "test('a', () => {})", 'Use `it`'],
     [
+      'test.each rather than it.each',
+      "test.each([1])('a %s', () => {})",
+      'Use `it`'
+    ],
+    ['test.skip rather than it.skip', "test.skip('a', () => {})", 'Use `it`'],
+    [
       'a routePath import',
       "import { routePath } from './route-path.js'",
       "'routePath' import from './route-path.js' is restricted from being used by a pattern. Assert the literal path"
@@ -89,6 +106,7 @@ describe('nrfLintConfig', () => {
   it.each([
     ['a literal status code', 'expect(statusCode).toBe(200)'],
     ['it', "it('a', () => {})"],
+    ['it.each', "it.each([1])('a %s', () => {})"],
     [
       'another import from a route path module',
       "import { a } from './route-path.js'"

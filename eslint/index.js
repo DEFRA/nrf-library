@@ -8,6 +8,7 @@
  */
 
 import { joiBounded } from './joi-bounded.js'
+import { noModuleScopeConfig } from './no-module-scope-config.js'
 import { noObjectJsdocType } from './no-object-jsdoc-type.js'
 import { noPathOrTicketInComment } from './no-path-or-ticket-in-comment.js'
 
@@ -15,6 +16,7 @@ import { noPathOrTicketInComment } from './no-path-or-ticket-in-comment.js'
 const nrfPlugin = {
   rules: {
     'joi-bounded': joiBounded,
+    'no-module-scope-config': noModuleScopeConfig,
     'no-object-jsdoc-type': noObjectJsdocType,
     'no-path-or-ticket-in-comment': noPathOrTicketInComment
   }
@@ -26,13 +28,9 @@ const testUtils = 'src/test-utils/**'
 const logContextMessage =
   'Pass an ECS context object first: `logger.info({ event: { action } }, message)`'
 const logErrorMessage = '`logger.error(error, message)`'
-const configMessage =
-  'Read config inside a function: a module-scope read is frozen at first import.'
 const formatterMessage = "Use `nrf-library`'s `format*` helpers"
 
 const stringArgument = '[arguments.0.type=/^(Literal|TemplateLiteral)$/]'
-const configGet =
-  "CallExpression[callee.object.name='config'][callee.property.name='get']"
 
 // A later block's `no-restricted-syntax` replaces an earlier one's, so every
 // block spreads these shared selectors rather than listing its own alone.
@@ -58,14 +56,6 @@ const loggerSelectors = [
 const sourceSelectors = [
   ...loggerSelectors,
   {
-    selector: `Program > VariableDeclaration > VariableDeclarator > ${configGet}`,
-    message: configMessage
-  },
-  {
-    selector: `Program > ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > ${configGet}`,
-    message: configMessage
-  },
-  {
     selector:
       'CallExpression[callee.property.name=/^toLocale(Date|Time)?String$/]',
     message: formatterMessage
@@ -81,6 +71,11 @@ const testSelectors = [
   },
   {
     selector: "CallExpression[callee.name='test']",
+    message: 'Use `it`'
+  },
+  {
+    // test.each, test.skip and test.only
+    selector: "MemberExpression[object.name='test']",
     message: 'Use `it`'
   }
 ]
@@ -155,6 +150,7 @@ export const nrfLintConfig = ({ mocks, routePaths = false }) => [
     files: ['src/**/*.js'],
     ignores: [...testFiles, testUtils],
     rules: {
+      'local/no-module-scope-config': 'error',
       'no-restricted-syntax': ['error', ...sourceSelectors],
       'no-restricted-properties': [
         'error',
