@@ -1,0 +1,27 @@
+// Enough to show any amount the backend stores without rounding it
+const MAXIMUM_FRACTION_DIGITS = 20
+
+const formatter = new Intl.NumberFormat('en-GB', {
+  maximumFractionDigits: MAXIMUM_FRACTION_DIGITS
+})
+
+/**
+ * Format a number with a comma between thousands, for example '1,200', and
+ * keep every decimal place, for example '9,876.25'. Used for counts a page or
+ * an email shows in full, such as housing units, and for impact totals.
+ *
+ * A missing value (null, undefined or an empty string) gives undefined, so a
+ * summary list can leave its row out and a table its cell blank rather than
+ * show a blank figure. A value that is present but not a number gives 'NaN',
+ * as it is a bug in the caller.
+ *
+ * @param {number | string | null | undefined} value - the number, or a numeric string
+ * @returns {string | undefined} the formatted number, or undefined for a missing value
+ */
+export function formatNumber(value) {
+  if (value == null || value === '') {
+    return undefined
+  }
+
+  return formatter.format(value)
+}
