@@ -11,5 +11,15 @@ export const validBoundaryCheck = {
   boundaryGeometryWgs84: { type: 'Polygon' },
   intersectingEdps: [validEdp],
   intersectingExcludedAreas: ['Somerset Levels'],
-  boundaryMetadata: { uprn: '123456789012' }
+  boundaryMetadata: {
+    area: { hectares: 1.5, acres: 3.71 },
+    perimeter: { kilometres: 0.52, miles: 0.32 },
+    centre: [-1.29, 52.63],
+    bounds: {
+      topLeft: [-1.3, 52.64],
+      topRight: [-1.28, 52.64],
+      bottomRight: [-1.28, 52.62],
+      bottomLeft: [-1.3, 52.62]
+    }
+  }
 }

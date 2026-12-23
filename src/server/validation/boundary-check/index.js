@@ -5,13 +5,69 @@
 // upstream, while the frontend validates the detailed shape before saving
 // it to the user's session.
 import joi from 'joi'
+import { maxEdpNameLength } from '../levy-calculation/index.js'
 import { positiveIntegerSchema } from '../positive-integer/index.js'
 
-const requiredGeometryObject = joi.object().required()
+// GeoJSON as the impact assessor sends it: a geometry, or on its
+// invalid-geometry reply a FeatureCollection previewing what was rejected.
+const GEOJSON_TYPES = [
+  'Point',
+  'MultiPoint',
+  'LineString',
+  'MultiLineString',
+  'Polygon',
+  'MultiPolygon',
+  'GeometryCollection',
+  'Feature',
+  'FeatureCollection'
+]
+
+// Excluded area names, kept well above the longest held today; the impact
+// assessor stores them in an unbounded text column.
+const maxExcludedAreaNameLength = 255
+
+const requiredGeometryObject = joi
+  .object({
+    type: joi
+      .string()
+      .valid(...GEOJSON_TYPES)
+      .required()
+  })
+  .unknown(true)
+  .required()
+
+const lengthAndArea = (units) =>
+  joi
+    .object(Object.fromEntries(units.map((unit) => [unit, joi.number()])))
+    .unknown(true)
+
+// A [longitude, latitude] pair.
+const point = joi.array().items(joi.number()).length(2)
+
+// What the frontend reads to label and frame the boundary. Each part is
+// optional, and other keys are allowed at every level, so an additive change
+// to the impact assessor's reply doesn't 400 users mid-journey.
+const boundaryMetadataSchema = joi
+  .object({
+    area: lengthAndArea(['hectares', 'acres']),
+    perimeter: lengthAndArea(['kilometres', 'miles']),
+    centre: point,
+    bounds: joi
+      .object(
+        Object.fromEntries(
+          ['topLeft', 'topRight', 'bottomRight', 'bottomLeft'].map((corner) => [
+            corner,
+            point
+          ])
+        )
+      )
+      .unknown(true)
+  })
+  .unknown(true)
 
 const intersectingEdpItem = joi
   .object({
-    label: joi.string().required(),
+    label: joi.string().max(maxEdpNameLength).required(),
     edpId: positiveIntegerSchema.required(),
     overlap_area_ha: joi.number(),
     overlap_area_sqm: joi.number(),
@@ -46,9 +102,12 @@ export const boundaryCheckResponseSchema = joi
 export const boundaryGeojsonSchema = joi
   .object({
     intersectingEdps: joi.array().items(intersectingEdpItem).required(),
-    intersectingExcludedAreas: joi.array().items(joi.string()).required(),
+    intersectingExcludedAreas: joi
+      .array()
+      .items(joi.string().max(maxExcludedAreaNameLength))
+      .required(),
     boundaryGeometryWgs84: requiredGeometryObject,
-    boundaryMetadata: joi.object().required(),
+    boundaryMetadata: boundaryMetadataSchema.required(),
     boundaryGeometryOriginal: requiredGeometryObject
   })
   .required()

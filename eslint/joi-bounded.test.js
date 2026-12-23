@@ -1,6 +1,9 @@
 import { RuleTester } from 'eslint'
 import { joiBounded } from './joi-bounded.js'
 
+const unboundedStringError = { messageId: 'unboundedString' }
+const bareObjectError = { messageId: 'bareObject' }
+
 const ruleTester = new RuleTester({
   languageOptions: { ecmaVersion: 'latest', sourceType: 'module' }
 })
@@ -25,27 +28,27 @@ ruleTester.run('joi-bounded', joiBounded, {
   invalid: [
     {
       code: 'joi.string()',
-      errors: [{ messageId: 'unboundedString' }]
+      errors: [unboundedStringError]
     },
     {
       code: 'Joi.string().trim().required()',
-      errors: [{ messageId: 'unboundedString' }]
+      errors: [unboundedStringError]
     },
     {
       code: 'joi.object()',
-      errors: [{ messageId: 'bareObject' }]
+      errors: [bareObjectError]
     },
     {
       code: 'joi.object().unknown(true)',
-      errors: [{ messageId: 'bareObject' }]
+      errors: [bareObjectError]
     },
     {
       code: 'joi.object().keys()',
-      errors: [{ messageId: 'bareObject' }]
+      errors: [bareObjectError]
     },
     {
       code: 'joi.array().items(joi.string())',
-      errors: [{ messageId: 'unboundedString' }]
+      errors: [unboundedStringError]
     }
   ]
 })

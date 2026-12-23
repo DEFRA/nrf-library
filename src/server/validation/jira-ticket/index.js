@@ -13,8 +13,8 @@ export const jiraTicketPattern = new RegExp(
 )
 
 /**
- * A Jira ticket reference in upper case, like NRF2-1234. A form that words its
- * own error checks `jiraTicketPattern` instead.
+ * A Jira ticket reference in upper case: the `NRF2-` prefix and digits, up
+ * to `maxJiraTicketLength` in all. A form that words its own error checks `jiraTicketPattern` instead.
  * @type {import('joi').StringSchema}
  */
 export const jiraTicketSchema = joi

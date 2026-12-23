@@ -5,6 +5,11 @@ import {
 } from 'aws-embedded-metrics'
 
 /**
+ * A logger that failures are reported to: any with pino's `error`.
+ * @typedef {Pick<import('pino').Logger, 'error'>} ErrorLogger
+ */
+
+/**
  * Create an AWS embedded-metrics counter.
  *
  * Shared between nrf-frontend (and available to nrf-backend), replacing the
@@ -15,7 +20,7 @@ import {
  * @param {object} [options]
  * @param {boolean | (() => boolean)} [options.isEnabled] - gate evaluated on
  * every call; metrics are skipped when falsy
- * @param {object} [options.logger] - logger with `.error()`; metric failures
+ * @param {ErrorLogger} [options.logger] - logger with `.error()`; metric failures
  * are logged here and swallowed (metrics must never break the app). When
  * omitted, failures are swallowed silently
  * @returns {(metricName: string, value?: number) => Promise<void>} the

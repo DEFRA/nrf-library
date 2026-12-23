@@ -1,6 +1,8 @@
 import { RuleTester } from 'eslint'
 import { noObjectJsdocType } from './no-object-jsdoc-type.js'
 
+const objectTypeError = { messageId: 'objectType' }
+
 const ruleTester = new RuleTester({
   languageOptions: { ecmaVersion: 'latest', sourceType: 'module' }
 })
@@ -25,33 +27,33 @@ ruleTester.run('no-object-jsdoc-type', noObjectJsdocType, {
   invalid: [
     {
       code: fn(' * @param {object} row - raw DB row'),
-      errors: [{ messageId: 'objectType' }]
+      errors: [objectTypeError]
     },
     {
       code: fn(' * @returns {Promise<object | undefined>} the row'),
-      errors: [{ messageId: 'objectType' }]
+      errors: [objectTypeError]
     },
     {
       code: fn(' * @param {object} params\n * @param {object} params.existing'),
-      errors: [{ messageId: 'objectType' }]
+      errors: [objectTypeError]
     },
     {
       code: fn(' * @typedef {object} Quote\n * @property {object} address'),
-      errors: [{ messageId: 'objectType' }]
+      errors: [objectTypeError]
     },
     {
       code: fn(' * @param {Array<Object>} rows'),
-      errors: [{ messageId: 'objectType' }]
+      errors: [objectTypeError]
     },
     {
       code: fn(' * @param {{ a: { b: { c: object } } }} params'),
-      errors: [{ messageId: 'objectType' }]
+      errors: [objectTypeError]
     },
     {
       code: fn(
         ' * @returns {{\n *   get: () => object | null\n * }} namespace functions'
       ),
-      errors: [{ messageId: 'objectType' }]
+      errors: [objectTypeError]
     }
   ]
 })

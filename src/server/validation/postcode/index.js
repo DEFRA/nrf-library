@@ -2,6 +2,13 @@ import joi from 'joi'
 
 export const maxPostcodeLength = 8
 
+// The most of what's typed it reads: room for spaces and punctuation the
+// normalising strips, but no more, so a huge value is refused before the
+// regexes run.
+const maxTypedLength = 50
+
+const tooLongMessage = `Postcode must be ${maxPostcodeLength} characters or fewer`
+
 // "Alphanumeric" as the address pages mean it: letters and digits both, in any order
 const hasLettersAndDigits = (value) =>
   /[A-Z]/.test(value) && /[0-9]/.test(value)
@@ -44,9 +51,11 @@ const normalisePostcode = (value, helpers) => {
 export const postcodeSchema = joi
   .string()
   .trim()
+  .max(maxTypedLength)
   .custom(normalisePostcode)
   .required()
   .messages({
     'postcode.format': 'Enter a full UK postcode',
-    'postcode.tooLong': `Postcode must be ${maxPostcodeLength} characters or fewer`
+    'postcode.tooLong': tooLongMessage,
+    'string.max': tooLongMessage
   })

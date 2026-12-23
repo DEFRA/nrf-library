@@ -23,6 +23,12 @@ describe('postcodeSchema', () => {
       'postcode.tooLong',
       'Postcode must be 8 characters or fewer'
     ],
+    [
+      'is far too long to be one, before it is read',
+      `SW1A 1AA${' '.repeat(50)}X`,
+      'string.max',
+      'Postcode must be 8 characters or fewer'
+    ],
     ['is empty', '', 'string.empty', '"value" is not allowed to be empty']
   ])('should reject a postcode that %s', (_name, value, type, message) => {
     const { details } = postcodeSchema.validate(value).error
