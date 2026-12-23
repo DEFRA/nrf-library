@@ -7,8 +7,8 @@ import { tracing } from '@defra/hapi-tracing'
  * passes its configured tracing header name (config `tracing.header`).
  *
  * @param {string} tracingHeader - the request tracing header name
- * @returns {{ plugin: object, options: { tracingHeader: string } }} the
- * plugin registration object
+ * @returns {{ plugin: typeof tracing.plugin, options: { tracingHeader: string } }}
+ * the plugin registration object
  */
 export function createRequestTracing(tracingHeader) {
   return {

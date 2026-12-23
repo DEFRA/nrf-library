@@ -6,6 +6,8 @@ import {
   validEdp
 } from '../../../test-utils/fixtures/boundary-check.js'
 
+const tooLongName = 'a'.repeat(256)
+
 describe('boundaryCheckResponseSchema', () => {
   it('accepts a valid response', () => {
     const { error } = boundaryCheckResponseSchema.validate(validBoundaryCheck)
@@ -40,6 +42,25 @@ describe('boundaryCheckResponseSchema', () => {
     const { boundaryGeometryWgs84: _, ...rest } = validBoundaryCheck
     const { error } = boundaryCheckResponseSchema.validate(rest)
     expect(error).toBeDefined()
+  })
+
+  it.each([
+    ['a geometry with no type', { coordinates: [] }],
+    ['a geometry whose type is not GeoJSON', { type: 'Circle' }]
+  ])('rejects %s', (_name, geometry) => {
+    const { error } = boundaryCheckResponseSchema.validate({
+      ...validBoundaryCheck,
+      boundaryGeometryWgs84: geometry
+    })
+    expect(error).toBeDefined()
+  })
+
+  it('accepts the FeatureCollection the invalid-geometry reply previews', () => {
+    const { error } = boundaryCheckResponseSchema.validate({
+      ...validBoundaryCheck,
+      boundaryGeometryWgs84: { type: 'FeatureCollection', features: [] }
+    })
+    expect(error).toBeUndefined()
   })
 
   it('rejects a non-array intersectingEdps', () => {
@@ -95,6 +116,48 @@ describe('boundaryGeojsonSchema', () => {
       ...validBoundaryCheck,
       intersectingEdps: [{ ...validEdp, edpId: 0 }]
     })
+    expect(error).toBeDefined()
+  })
+
+  it.each([
+    [
+      'an EDP label',
+      { intersectingEdps: [{ ...validEdp, label: tooLongName }] }
+    ],
+    ['an excluded area name', { intersectingExcludedAreas: [tooLongName] }]
+  ])('rejects %s longer than 255 characters', (_name, change) => {
+    const { error } = boundaryGeojsonSchema.validate({
+      ...validBoundaryCheck,
+      ...change
+    })
+    expect(error).toBeDefined()
+  })
+
+  it('accepts the metadata the impact assessor sends, and keys it may add later', () => {
+    const { boundaryMetadata } = validBoundaryCheck
+    const { error } = boundaryGeojsonSchema.validate({
+      ...validBoundaryCheck,
+      boundaryMetadata: {
+        ...boundaryMetadata,
+        area: { ...boundaryMetadata.area, squareMetres: 15000 },
+        crs: 'EPSG:4326'
+      }
+    })
+
+    expect(error).toBeUndefined()
+  })
+
+  it.each([
+    ['an area that is not a number', { area: { hectares: 'big' } }],
+    ['a perimeter that is not a number', { perimeter: { miles: 'far' } }],
+    ['a centre that is not a point', { centre: [-1.29] }],
+    ['a corner that is not a point', { bounds: { topLeft: [1, 2, 3] } }]
+  ])('rejects metadata with %s', (_name, change) => {
+    const { error } = boundaryGeojsonSchema.validate({
+      ...validBoundaryCheck,
+      boundaryMetadata: { ...validBoundaryCheck.boundaryMetadata, ...change }
+    })
+
     expect(error).toBeDefined()
   })
 

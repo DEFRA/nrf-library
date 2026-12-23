@@ -8,12 +8,13 @@ import hapiPino from 'hapi-pino'
  * additionally passes `ignoreFunc` as the second argument to skip /public,
  * /health and /favicon.ico requests.
  *
- * @param {object} loggerOptions - repo-local hapi-pino options (level,
- * redact, formatters, …)
- * @param {object} [options] - extra hapi-pino options, spread before
- * loggerOptions so loggerOptions takes precedence on key conflicts
- * @returns {{ plugin: object, options: object }} the plugin registration
- * object
+ * @param {import('hapi-pino').Options} loggerOptions - repo-local hapi-pino
+ * options (level, redact, formatters, …)
+ * @param {import('hapi-pino').Options} [options] - extra hapi-pino options,
+ * spread before loggerOptions so loggerOptions takes precedence on key
+ * conflicts
+ * @returns {{ plugin: typeof hapiPino, options: import('hapi-pino').Options }}
+ * the plugin registration object
  */
 export function createRequestLogger(loggerOptions, options = {}) {
   return {

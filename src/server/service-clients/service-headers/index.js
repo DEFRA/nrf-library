@@ -19,8 +19,8 @@ import { withTraceId } from '@defra/hapi-tracing'
  * @param {string} params.traceHeaderName - header name for the trace id, e.g. config.get('tracing.header')
  * @param {string} [params.serviceKey] - the configured service key; the header is omitted when falsy
  * @param {string} [params.serviceKeyHeaderName='x-api-key'] - header name the service key is set under
- * @param {object} [params.extraHeaders={}] - additional headers merged into the base
- * @returns {object} the assembled headers
+ * @param {Record<string, string>} [params.extraHeaders={}] - additional headers merged into the base
+ * @returns {Record<string, string>} the assembled headers
  */
 export function buildServiceHeaders({
   traceHeaderName,

@@ -56,8 +56,9 @@ function buildErrorDetails(error) {
 /**
  * Structure an error for ECS (Elastic Common Schema) logging.
  *
- * @param {Error | object | unknown} error - the error to structure
- * @returns {object} ECS-shaped `{ error, http? }` object; `{}` for falsy input
+ * @param {unknown} error - the error to structure, usually an Error
+ * @returns {{ error?: { message: string, type: string, stack_trace?: string, code?: string | number }, http?: { response: { status_code: number } } }}
+ * ECS-shaped `{ error, http? }` object; `{}` for falsy input
  */
 export function structureErrorForECS(error) {
   if (!error) {

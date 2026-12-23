@@ -1,5 +1,5 @@
 // Single source of truth for HTTP status codes, shared between nrf-backend,
-// nrf-frontend and nrf-admin-frontend (NRF2-1213). Union of the three repos'
+// nrf-frontend and nrf-admin-frontend. Union of the three repos'
 // former local maps: `found` (302) replaces nrf-admin-frontend's former
 // `redirect` alias, and every repo gains the keys it was missing. Deliberately
 // camelCase so each repo's local re-export shim keeps existing

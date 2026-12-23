@@ -9,9 +9,9 @@ import { pino } from 'pino'
  * unaffected. Deliberately not memoized — the consuming repo owns the
  * singleton.
  *
- * @param {object} loggerOptions - repo-local pino options (level, redact,
- * formatters, …)
- * @returns {object} a pino logger instance
+ * @param {import('pino').LoggerOptions} loggerOptions - repo-local pino
+ * options (level, redact, formatters, …)
+ * @returns {import('pino').Logger} a pino logger instance
  */
 export function buildLogger(loggerOptions) {
   return pino(loggerOptions)

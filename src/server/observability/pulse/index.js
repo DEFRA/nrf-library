@@ -8,10 +8,10 @@ const tenSeconds = 10 * 1000
  * Shared between nrf-backend, nrf-frontend and nrf-admin-frontend, which
  * each pass their own logger singleton.
  *
- * @param {object} logger - the repo's logger
+ * @param {import('pino').Logger} logger - the repo's logger
  * @param {object} [options]
  * @param {number} [options.timeout=10000] - shutdown timeout in ms
- * @returns {{ plugin: object, options: { logger: object, timeout: number } }}
+ * @returns {{ plugin: typeof hapiPulse, options: { logger: import('pino').Logger, timeout: number } }}
  * the plugin registration object
  */
 export function createPulse(logger, { timeout = tenSeconds } = {}) {
