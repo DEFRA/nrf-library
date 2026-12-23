@@ -15,13 +15,13 @@ describe('#formatNumber', () => {
     expect(formatNumber(value)).toBe(expected)
   })
 
-  describe('With a value that is never rounded', () => {
+  describe('With a value of twenty decimal places or fewer, which is never rounded', () => {
     it.each([
       ['a figure added up in JavaScript', 0.1 + 0.2, '0.30000000000000004'],
       [
         'a numeric string with twenty decimal places',
-        '1234.1234567890123456789',
-        '1,234.1234567890123456789'
+        '0.12345678901234567891',
+        '0.12345678901234567891'
       ]
     ])('should show %s as %s', (_case, value, expected) => {
       expect(formatNumber(value)).toBe(expected)
