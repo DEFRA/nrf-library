@@ -10,7 +10,7 @@ import { positiveIntegerSchema } from '../positive-integer/index.js'
 
 // GeoJSON as the impact assessor sends it: a geometry, or on its
 // invalid-geometry reply a FeatureCollection previewing what was rejected.
-const GEOJSON_TYPES = [
+export const GEOJSON_TYPES = [
   'Point',
   'MultiPoint',
   'LineString',
@@ -22,11 +22,16 @@ const GEOJSON_TYPES = [
   'FeatureCollection'
 ]
 
-// Excluded area names, kept well above the longest held today; the impact
-// assessor stores them in an unbounded text column.
+// Excluded area names, kept well above the longest held; the impact assessor
+// stores them in an unbounded text column.
 const maxExcludedAreaNameLength = 255
 
-const requiredGeometryObject = joi
+/**
+ * A GeoJSON object with one of GEOJSON_TYPES as its `type`; its other keys
+ * aren't checked.
+ * @type {import('joi').ObjectSchema}
+ */
+export const requiredGeometryObject = joi
   .object({
     type: joi
       .string()
@@ -36,7 +41,7 @@ const requiredGeometryObject = joi
   .unknown(true)
   .required()
 
-const lengthAndArea = (units) =>
+const measuredIn = (units) =>
   joi
     .object(Object.fromEntries(units.map((unit) => [unit, joi.number()])))
     .unknown(true)
@@ -49,8 +54,8 @@ const point = joi.array().items(joi.number()).length(2)
 // to the impact assessor's reply doesn't 400 users mid-journey.
 const boundaryMetadataSchema = joi
   .object({
-    area: lengthAndArea(['hectares', 'acres']),
-    perimeter: lengthAndArea(['kilometres', 'miles']),
+    area: measuredIn(['hectares', 'acres']),
+    perimeter: measuredIn(['kilometres', 'miles']),
     centre: point,
     bounds: joi
       .object(

@@ -3,6 +3,13 @@
  * pattern, an allowlist or a format), and a bare `joi.object()` with no keys,
  * so bad input fails validation as a 400 rather than at the insert as a 500.
  * `joi.object({})` stays allowed: it rejects every key.
+ *
+ * It reads one chain at a time, so it also reports some schemas that are
+ * bounded or don't hold stored input: `joi.object().length(0)`, a
+ * `joi.object().when()` whose branches give the keys, a `when` branch whose
+ * base is bounded (Joi keeps the base's rules), a base bounded later through
+ * a variable, `.equal()` (an alias of `valid`), and config schemas. Suppress
+ * those rather than rewrite a correct schema to clear the report.
  */
 
 const JOI_NAME = /^joi$/i

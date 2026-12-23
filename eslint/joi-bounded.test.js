@@ -1,12 +1,8 @@
-import { RuleTester } from 'eslint'
 import { joiBounded } from './joi-bounded.js'
+import { ruleTester } from '../src/test-utils/rule-tester.js'
 
 const unboundedStringError = { messageId: 'unboundedString' }
 const bareObjectError = { messageId: 'bareObject' }
-
-const ruleTester = new RuleTester({
-  languageOptions: { ecmaVersion: 'latest', sourceType: 'module' }
-})
 
 ruleTester.run('joi-bounded', joiBounded, {
   valid: [

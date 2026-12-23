@@ -12,7 +12,7 @@ import { noObjectJsdocType } from './no-object-jsdoc-type.js'
 import { noPathOrTicketInComment } from './no-path-or-ticket-in-comment.js'
 
 /** The team's own rules, used as `local/<rule>`. */
-export const nrfPlugin = {
+const nrfPlugin = {
   rules: {
     'joi-bounded': joiBounded,
     'no-object-jsdoc-type': noObjectJsdocType,
@@ -21,6 +21,7 @@ export const nrfPlugin = {
 }
 
 const testFiles = ['**/*.test.js']
+const testUtils = 'src/test-utils/**'
 
 const logContextMessage =
   'Pass an ECS context object first: `logger.info({ event: { action } }, message)`'
@@ -48,7 +49,8 @@ const loggerSelectors = [
     message: logErrorMessage
   },
   {
-    selector: `CallExpression${loggerCallee}[callee.property.name='error'][arguments.length=1]`,
+    // Not a string, so a lone message is reported once, by the selector above
+    selector: `CallExpression${loggerCallee}[callee.property.name='error'][arguments.length=1]:not(${stringArgument})`,
     message: logErrorMessage
   }
 ])
@@ -97,21 +99,29 @@ const testSelectors = [
  * clears them.
  * @param {'reset' | 'clear'} mocks - What the repo's vitest.config.js sets
  * @returns {RestrictedCall[]} The restricted calls
+ * @throws {Error} When mocks is neither, so a typo can't loosen the check
  */
-const mockRestrictions = (mocks) =>
-  mocks === 'reset'
-    ? ['clearAllMocks', 'resetAllMocks'].map((property) => ({
+const mockRestrictions = (mocks) => {
+  if (mocks === 'reset') {
+    return ['clearAllMocks', 'resetAllMocks'].map((property) => ({
+      object: 'vi',
+      property,
+      message: 'vitest.config.js already resets mocks between tests'
+    }))
+  }
+  if (mocks === 'clear') {
+    return [
+      {
         object: 'vi',
-        property,
-        message: 'vitest.config.js already resets mocks between tests'
-      }))
-    : [
-        {
-          object: 'vi',
-          property: 'clearAllMocks',
-          message: 'vitest.config.js already clears mocks between tests'
-        }
-      ]
+        property: 'clearAllMocks',
+        message: 'vitest.config.js already clears mocks between tests'
+      }
+    ]
+  }
+  throw new Error(
+    `nrfLintConfig: mocks must be 'reset' or 'clear', not ${JSON.stringify(mocks)}`
+  )
+}
 
 /** Tests assert a page's path as written, so a typo in a route can't pass unseen. */
 const routePathImports = {
@@ -143,7 +153,7 @@ export const nrfLintConfig = ({ mocks, routePaths = false }) => [
   },
   {
     files: ['src/**/*.js'],
-    ignores: [...testFiles, 'src/test-utils/**'],
+    ignores: [...testFiles, testUtils],
     rules: {
       'no-restricted-syntax': ['error', ...sourceSelectors],
       'no-restricted-properties': [
@@ -158,7 +168,8 @@ export const nrfLintConfig = ({ mocks, routePaths = false }) => [
     }
   },
   {
-    files: testFiles,
+    // Test helpers follow the tests' conventions too
+    files: [...testFiles, testUtils],
     rules: {
       'no-restricted-syntax': ['error', ...testSelectors],
       ...(routePaths && {

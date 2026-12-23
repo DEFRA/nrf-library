@@ -1,9 +1,5 @@
-import { RuleTester } from 'eslint'
 import { noPathOrTicketInComment } from './no-path-or-ticket-in-comment.js'
-
-const ruleTester = new RuleTester({
-  languageOptions: { ecmaVersion: 'latest', sourceType: 'module' }
-})
+import { ruleTester } from '../src/test-utils/rule-tester.js'
 
 const withComment = (comment) => `${comment}\nexport const a = 1\n`
 
@@ -14,7 +10,8 @@ ruleTester.run('no-path-or-ticket-in-comment', noPathOrTicketInComment, {
       '// See https://github.com/DEFRA/cdp-documentation/blob/main/how-to/logging.md'
     ),
     withComment("/** @type {import('../common/helpers/postgres.js').Db} */"),
-    withComment('// Reads the route-path module')
+    withComment('// Reads the route-path module'),
+    withComment('// Accepts .geojson/.kml/.json uploads')
   ],
   invalid: [
     {
@@ -23,6 +20,10 @@ ruleTester.run('no-path-or-ticket-in-comment', noPathOrTicketInComment, {
     },
     {
       code: withComment('/* mirrors quote/check-your-answers/index.njk */'),
+      errors: [{ messageId: 'filePath' }]
+    },
+    {
+      code: withComment('// Like the one in routes/boundary.test.js'),
       errors: [{ messageId: 'filePath' }]
     },
     {

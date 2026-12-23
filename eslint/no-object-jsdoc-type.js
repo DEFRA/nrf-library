@@ -25,11 +25,10 @@ const NAMED_TAGS = new Set(['param', 'arg', 'argument', 'property', 'prop'])
 /**
  * Reads a JSDoc type from the brace at `start` to its matching brace, so
  * nested shapes such as `{{ a: { b: string } }}` are read whole.
- * @param {string} text
- * @param {number} start - the index of the opening brace
+ * @param {{ text: string, start: number }} params - the text, and the index of the opening brace
  * @returns {{ type: string, end: number } | null} the type and the index after its closing brace
  */
-const readBracedType = (text, start) => {
+const readBracedType = ({ text, start }) => {
   const depthChange = { '{': 1, '}': -1 }
   let depth = 0
   for (let index = start; index < text.length; index++) {
@@ -42,18 +41,17 @@ const readBracedType = (text, start) => {
 }
 
 /**
- * @param {string} commentText - the text of one JSDoc block
- * @param {RegExpExecArray} match - a tag found by TAG_PATTERN
+ * @param {{ commentText: string, match: RegExpExecArray }} params - the text of one JSDoc block, and a tag TAG_PATTERN found in it
  * @returns {TagEntry | null} null when the tag has no braced type
  */
-const parseTag = (commentText, match) => {
+const parseTag = ({ commentText, match }) => {
   const [tagText, tag] = match
   const afterTag = match.index + tagText.length
   const typeStart = afterTag + commentText.slice(afterTag).search(/\S/)
   if (typeStart < afterTag || commentText[typeStart] !== '{') {
     return null
   }
-  const braced = readBracedType(commentText, typeStart)
+  const braced = readBracedType({ text: commentText, start: typeStart })
   if (!braced) {
     return null
   }
@@ -67,17 +65,16 @@ const parseTag = (commentText, match) => {
  */
 const parseTags = (commentText) =>
   [...commentText.matchAll(TAG_PATTERN)]
-    .map((match) => parseTag(commentText, match))
+    .map((match) => parseTag({ commentText, match }))
     .filter(Boolean)
 
 /**
  * A bare `object` param or property is a container when sibling tags document
  * its fields as `name.field`.
- * @param {{ tag: string, type: string, name: string }} entry
- * @param {Array<{ name: string }>} entries - every tag in the same block
+ * @param {{ entry: TagEntry, entries: TagEntry[] }} params - the tag, and every tag in the same block
  * @returns {boolean}
  */
-const isDocumentedContainer = (entry, entries) =>
+const isDocumentedContainer = ({ entry, entries }) =>
   NAMED_TAGS.has(entry.tag) &&
   BARE_OBJECT_TYPES.has(entry.type.replaceAll(/\s/g, '')) &&
   entry.name !== '' &&
@@ -111,7 +108,7 @@ export const noObjectJsdocType = {
         for (const entry of entries) {
           if (
             !OBJECT_TYPE_PATTERN.test(entry.type) ||
-            isDocumentedContainer(entry, entries)
+            isDocumentedContainer({ entry, entries })
           ) {
             continue
           }

@@ -6,7 +6,10 @@
 
 const URL_PATTERN = /\bhttps?:\/\/\S+/g
 const JSDOC_IMPORT_PATTERN = /import\(\s*['"][^'"]*['"]\s*\)/g
-const PATH_PATTERN = /\b[\w.-]+\/[\w./-]+\.(js|mjs|njk|scss|md|json|py|yml)\b/
+// The file name must start with a letter, digit, underscore or hyphen, so a
+// list of extensions such as `.geojson/.kml/.json` isn't read as a path.
+const PATH_PATTERN =
+  /\b[\w.-]+\/(?:[\w.-]+\/)*[\w-][\w.-]*\.(js|mjs|njk|scss|md|json|py|yml)\b/
 const JIRA_KEY_PATTERN = /\bNRF2?-\d+\b/
 
 /**

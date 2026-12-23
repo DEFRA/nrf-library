@@ -1,11 +1,7 @@
-import { RuleTester } from 'eslint'
 import { noObjectJsdocType } from './no-object-jsdoc-type.js'
+import { ruleTester } from '../src/test-utils/rule-tester.js'
 
 const objectTypeError = { messageId: 'objectType' }
-
-const ruleTester = new RuleTester({
-  languageOptions: { ecmaVersion: 'latest', sourceType: 'module' }
-})
 
 const fn = (jsdoc) => `/**\n${jsdoc}\n */\nexport const f = () => {}\n`
 

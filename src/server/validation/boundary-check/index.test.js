@@ -44,6 +44,25 @@ describe('boundaryCheckResponseSchema', () => {
     expect(error).toBeDefined()
   })
 
+  it.each([
+    ['a geometry with no type', { coordinates: [] }],
+    ['a geometry whose type is not GeoJSON', { type: 'Circle' }]
+  ])('rejects %s', (_name, geometry) => {
+    const { error } = boundaryCheckResponseSchema.validate({
+      ...validBoundaryCheck,
+      boundaryGeometryWgs84: geometry
+    })
+    expect(error).toBeDefined()
+  })
+
+  it('accepts the FeatureCollection the invalid-geometry reply previews', () => {
+    const { error } = boundaryCheckResponseSchema.validate({
+      ...validBoundaryCheck,
+      boundaryGeometryWgs84: { type: 'FeatureCollection', features: [] }
+    })
+    expect(error).toBeUndefined()
+  })
+
   it('rejects a non-array intersectingEdps', () => {
     const { error } = boundaryCheckResponseSchema.validate({
       ...validBoundaryCheck,
@@ -98,25 +117,6 @@ describe('boundaryGeojsonSchema', () => {
       intersectingEdps: [{ ...validEdp, edpId: 0 }]
     })
     expect(error).toBeDefined()
-  })
-
-  it.each([
-    ['a geometry with no type', { coordinates: [] }],
-    ['a geometry whose type is not GeoJSON', { type: 'Circle' }]
-  ])('rejects %s', (_name, geometry) => {
-    const { error } = boundaryCheckResponseSchema.validate({
-      ...validBoundaryCheck,
-      boundaryGeometryWgs84: geometry
-    })
-    expect(error).toBeDefined()
-  })
-
-  it('accepts the FeatureCollection the invalid-geometry reply previews', () => {
-    const { error } = boundaryCheckResponseSchema.validate({
-      ...validBoundaryCheck,
-      boundaryGeometryWgs84: { type: 'FeatureCollection', features: [] }
-    })
-    expect(error).toBeUndefined()
   })
 
   it.each([

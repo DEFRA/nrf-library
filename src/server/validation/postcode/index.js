@@ -44,8 +44,10 @@ const normalisePostcode = (value, helpers) => {
 /**
  * A UK postcode, normalised to uppercase letters and digits with at most the
  * one space before the inward code. Errors are `postcode.format` (no letters
- * or no digits) and `postcode.tooLong`; override their messages with
- * `.messages()`.
+ * or no digits), `postcode.tooLong` (more than 8 characters once normalised)
+ * and `string.max` (more than 50 characters as typed); override their
+ * messages with `.messages()`, giving `postcode.tooLong` and `string.max` the
+ * same message.
  * @type {import('joi').StringSchema}
  */
 export const postcodeSchema = joi
