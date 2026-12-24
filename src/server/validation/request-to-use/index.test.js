@@ -300,4 +300,30 @@ describe('commitmentCertificateSchema', () => {
 
     expect(error).toBeDefined()
   })
+
+  it('should give the request template version 1 when none is sent', () => {
+    const { value } = commitmentCertificateSchema.validate(payload)
+
+    expect(value.templateVersion).toBe(1)
+  })
+
+  it('should keep the template version the request sends', () => {
+    const { value } = commitmentCertificateSchema.validate({
+      ...payload,
+      templateVersion: 2
+    })
+
+    expect(value.templateVersion).toBe(2)
+  })
+
+  it('should reject a template version of 0', () => {
+    const { error } = commitmentCertificateSchema.validate({
+      ...payload,
+      templateVersion: 0
+    })
+
+    expect(error?.details).toEqual([
+      expect.objectContaining({ path: ['templateVersion'] })
+    ])
+  })
 })
