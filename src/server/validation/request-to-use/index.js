@@ -7,6 +7,7 @@ import { boundaryGeojsonSchema } from '../boundary-check/index.js'
 import { defraIdSchema } from '../defra-id/index.js'
 import { emailSchema } from '../email/index.js'
 import { levyCalculationSchema } from '../levy-calculation/index.js'
+import { positiveIntegerSchema } from '../positive-integer/index.js'
 import {
   boundaryEntryTypeSchema,
   planningTypeSchema
@@ -110,7 +111,9 @@ export const reassessImpactSchema = joi.object({
 
 /**
  * The payload nrf-frontend sends and nrf-backend validates when the user
- * completes request to use and the commitment certificate is created.
+ * completes request to use and the commitment certificate is created. The
+ * template version is the number of the certificate's wording nrf-frontend
+ * rendered, which only it knows: 1 unless it sends another.
  * @type {import('joi').ObjectSchema}
  */
 export const commitmentCertificateSchema = joi.object({
@@ -122,5 +125,6 @@ export const commitmentCertificateSchema = joi.object({
   address: addressSchema.required(),
   amendment: amendmentSchema.required(),
   quote: requestToUseQuoteAnswersSchema.required(),
-  reassessImpact: reassessImpactSchema.optional()
+  reassessImpact: reassessImpactSchema.optional(),
+  templateVersion: positiveIntegerSchema.default(1)
 })
