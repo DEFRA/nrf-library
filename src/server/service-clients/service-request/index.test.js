@@ -1,78 +1,90 @@
+import { createServer } from 'node:http'
 import { vi } from 'vitest'
 import { getRequestFromService } from './index.js'
 
-vi.mock('@hapi/wreck', () => ({
-  default: { get: vi.fn() }
-}))
+const quotePath = '/quotes/NRL-123456'
+// Wreck rejects a 4xx or 5xx response with this message
+const notFoundMessage = 'Response Error: 404 Not Found'
 
-import Wreck from '@hapi/wreck'
+/** The last request the test server received. */
+let received
+
+const server = createServer((request, response) => {
+  received = { url: request.url, headers: request.headers }
+  if (request.url === '/missing') {
+    response.writeHead(404, { 'content-type': 'application/json' })
+    response.end(JSON.stringify({ message: 'Not found' }))
+    return
+  }
+  response.writeHead(200, { 'content-type': 'application/json' })
+  response.end(JSON.stringify({ status: 'ok' }))
+})
+
+const urlFor = (path) => `http://localhost:${server.address().port}${path}`
 
 describe('#getRequestFromService', () => {
-  it('should call Wreck.get with the url, json and headers', async () => {
-    const mockResponse = { payload: { status: 'ok' } }
-    vi.mocked(Wreck.get).mockResolvedValue(mockResponse)
-    const headers = { 'x-api-key': 'secret' }
-
-    const result = await getRequestFromService({
-      url: 'http://localhost:4001/quotes/NRL-123456',
-      headers,
-      logger: { error: vi.fn() }
-    })
-
-    expect(Wreck.get).toHaveBeenCalledWith(
-      'http://localhost:4001/quotes/NRL-123456',
-      { json: true, headers }
-    )
-    expect(result).toBe(mockResponse)
+  beforeAll(async () => {
+    await new Promise((resolve) => server.listen(0, resolve))
   })
 
-  it('should default to empty headers when none are provided', async () => {
-    vi.mocked(Wreck.get).mockResolvedValue({ payload: {} })
+  afterAll(async () => {
+    await new Promise((resolve) => server.close(resolve))
+  })
 
-    await getRequestFromService({
-      url: 'http://localhost:4001/health',
+  beforeEach(() => {
+    received = undefined
+  })
+
+  it('should GET the url with the headers and return the parsed JSON', async () => {
+    const result = await getRequestFromService({
+      url: urlFor(quotePath),
+      headers: { 'x-api-key': 'secret' },
       logger: { error: vi.fn() }
     })
 
-    expect(Wreck.get).toHaveBeenCalledWith('http://localhost:4001/health', {
-      json: true,
-      headers: {}
+    expect(received.url).toBe(quotePath)
+    expect(received.headers['x-api-key']).toBe('secret')
+    expect(result.payload).toEqual({ status: 'ok' })
+  })
+
+  it('should send no extra headers when none are provided', async () => {
+    await getRequestFromService({
+      url: urlFor('/health'),
+      logger: { error: vi.fn() }
     })
+
+    expect(Object.keys(received.headers)).toEqual(['host', 'connection'])
   })
 
   describe('On failure', () => {
     it('should log with the custom error message and rethrow', async () => {
-      const error = new Error('Network error')
-      vi.mocked(Wreck.get).mockRejectedValue(error)
       const logger = { error: vi.fn() }
 
       await expect(
         getRequestFromService({
-          url: 'http://localhost:4001/quotes',
+          url: urlFor('/missing'),
           logger,
           errorMessage: 'GET request to backend failed'
         })
-      ).rejects.toThrow('Network error')
+      ).rejects.toThrow(notFoundMessage)
 
       expect(logger.error).toHaveBeenCalledWith(
-        error,
+        expect.objectContaining({ message: notFoundMessage }),
         'GET request to backend failed'
       )
     })
 
     it('should log with the default error message when none is provided', async () => {
-      const error = new Error('Network error')
-      vi.mocked(Wreck.get).mockRejectedValue(error)
       const logger = { error: vi.fn() }
 
       await expect(
-        getRequestFromService({
-          url: 'http://localhost:4001/quotes',
-          logger
-        })
-      ).rejects.toThrow('Network error')
+        getRequestFromService({ url: urlFor('/missing'), logger })
+      ).rejects.toThrow(notFoundMessage)
 
-      expect(logger.error).toHaveBeenCalledWith(error, 'Service request failed')
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.objectContaining({ message: notFoundMessage }),
+        'Service request failed'
+      )
     })
   })
 })

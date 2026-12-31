@@ -54,10 +54,19 @@ function buildErrorDetails(error) {
 }
 
 /**
+ * The ECS `error` field.
+ * @typedef {object} EcsErrorDetails
+ * @property {string} message - the error's message, with any response payload
+ * @property {string} type - the error's name
+ * @property {string} [stack_trace] - the stack, when the error has one
+ * @property {string | number} [code] - the error's code or status code
+ */
+
+/**
  * Structure an error for ECS (Elastic Common Schema) logging.
  *
  * @param {unknown} error - the error to structure, usually an Error
- * @returns {{ error?: { message: string, type: string, stack_trace?: string, code?: string | number }, http?: { response: { status_code: number } } }}
+ * @returns {{ error?: EcsErrorDetails, http?: { response: { status_code: number } } }}
  * ECS-shaped `{ error, http? }` object; `{}` for falsy input
  */
 export function structureErrorForECS(error) {
