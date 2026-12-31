@@ -32,6 +32,7 @@ const logContextMessage =
 const logErrorMessage = '`logger.error(error, message)`'
 const formatterMessage = "Use `nrf-library`'s `format*` helpers"
 const mswMessage = 'Simulate HTTP with MSW'
+const configSetMessage = 'Change config with config.set and restore it'
 
 const stringArgument = '[arguments.0.type=/^(Literal|TemplateLiteral)$/]'
 
@@ -88,6 +89,16 @@ const testSelectors = [
   },
   {
     selector:
+      "AssignmentExpression[left.object.name=/^(global|globalThis|window)$/][left.property.name='fetch']",
+    message: mswMessage
+  },
+  {
+    selector:
+      "CallExpression[callee.object.name='vi'][callee.property.name='spyOn'][arguments.0.name='Wreck']",
+    message: mswMessage
+  },
+  {
+    selector:
       "CallExpression[callee.object.name='vi'][callee.property.name='stubGlobal'][arguments.0.value='fetch']",
     message: mswMessage
   },
@@ -99,7 +110,12 @@ const testSelectors = [
   {
     selector:
       "CallExpression[callee.object.name='vi'][callee.property.name='spyOn'][arguments.0.name='config'][arguments.1.value='get']",
-    message: 'Change config with config.set and restore it'
+    message: configSetMessage
+  },
+  {
+    selector:
+      "AssignmentExpression[left.object.name='config'][left.property.name='get']",
+    message: configSetMessage
   }
 ]
 
@@ -155,7 +171,6 @@ const routePathImports = {
 /**
  * The team's shared lint settings for a service: its own rules everywhere,
  * logging, config and formatter checks in source, and test conventions.
- * Existing violations go in the repo's eslint-suppressions.json.
  * @param {{ mocks: 'reset' | 'clear', routePaths?: boolean }} repo - What the repo's vitest.config.js does with mocks between tests, and whether it has routePath modules its tests mustn't import
  * @returns {import('eslint').Linter.Config[]} The config blocks, to spread after neostandard's
  */

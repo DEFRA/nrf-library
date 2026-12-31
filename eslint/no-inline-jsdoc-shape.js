@@ -5,10 +5,12 @@
  * such as `{{ text: string, start: number }}`, stay inline.
  */
 
-import { readBracedType } from './no-object-jsdoc-type.js'
+import { checkJsdocTags, readBracedType } from './jsdoc-tags.js'
 
 const TAG_PATTERN = /@(param|arg|argument|returns?|type)\b/g
-const PROPERTY_PATTERN = /^\s*(?:readonly\s+)?['"]?[\w$]+['"]?\??\s*:/
+// A plain, quoted or optional key, or a method signature
+const PROPERTY_PATTERN =
+  /^\s*(?:readonly\s+)?(?:'[^']*'|"[^"]*"|[\w$]+)\??\s*[:(]/
 const MAX_INLINE_PROPERTIES = 2
 const OPENERS = new Set(['{', '(', '[', '<'])
 const CLOSERS = new Set(['}', ')', ']', '>'])
@@ -46,20 +48,6 @@ const hasLargeShape = (type) =>
     return braced && countProperties(braced.type) > MAX_INLINE_PROPERTIES
   })
 
-/**
- * @param {{ commentText: string, match: RegExpExecArray }} params - the text of one JSDoc block, and a tag TAG_PATTERN found in it
- * @returns {string | null} the tag's type without the comment's leading asterisks, or null when it has no braced type
- */
-const typeOfTag = ({ commentText, match }) => {
-  const afterTag = match.index + match[0].length
-  const typeStart = afterTag + commentText.slice(afterTag).search(/\S/)
-  if (typeStart < afterTag || commentText[typeStart] !== '{') {
-    return null
-  }
-  const braced = readBracedType({ text: commentText, start: typeStart })
-  return braced ? braced.type.replaceAll(/\n\s*\*/g, '\n') : null
-}
-
 /** @type {import('eslint').Rule.RuleModule} */
 export const noInlineJsdocShape = {
   meta: {
@@ -73,33 +61,13 @@ export const noInlineJsdocShape = {
       inlineShape: 'Name this shape in a `@typedef`'
     }
   },
-  create(context) {
-    const { sourceCode } = context
-    // A JSDoc block's text starts after its opening slash and asterisk
-    const blockOpenerLength = '/*'.length
-
-    const checkComments = () => {
-      for (const comment of sourceCode.getAllComments()) {
-        if (comment.type !== 'Block' || !comment.value.startsWith('*')) {
-          continue
-        }
-        for (const match of comment.value.matchAll(TAG_PATTERN)) {
-          const type = typeOfTag({ commentText: comment.value, match })
-          if (!type || !hasLargeShape(type)) {
-            continue
-          }
-          const offset = comment.range[0] + blockOpenerLength + match.index
-          context.report({
-            loc: {
-              start: sourceCode.getLocFromIndex(offset),
-              end: sourceCode.getLocFromIndex(offset + match[0].length)
-            },
-            messageId: 'inlineShape'
-          })
-        }
-      }
-    }
-
-    return { Program: checkComments }
-  }
+  create: (context) =>
+    checkJsdocTags({
+      context,
+      tagPattern: TAG_PATTERN,
+      check: ({ entry }) =>
+        hasLargeShape(entry.type.replaceAll(/\n\s*\*/g, '\n'))
+          ? { messageId: 'inlineShape' }
+          : null
+    })
 }

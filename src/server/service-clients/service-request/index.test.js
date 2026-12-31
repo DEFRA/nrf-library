@@ -53,7 +53,7 @@ describe('#getRequestFromService', () => {
       logger: { error: vi.fn() }
     })
 
-    expect(received.headers['x-api-key']).toBeUndefined()
+    expect(Object.keys(received.headers)).toEqual(['host', 'connection'])
   })
 
   describe('On failure', () => {

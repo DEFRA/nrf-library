@@ -103,10 +103,22 @@ describe('nrfLintConfig', () => {
     ['a spy on global fetch', "vi.spyOn(global, 'fetch')", mswMessage],
     ['a spy on globalThis fetch', "vi.spyOn(globalThis, 'fetch')", mswMessage],
     ['a stubbed global fetch', "vi.stubGlobal('fetch', vi.fn())", mswMessage],
+    ['a fetch assigned on global', 'global.fetch = vi.fn()', mswMessage],
+    [
+      'a fetch assigned on globalThis',
+      'globalThis.fetch = vi.fn()',
+      mswMessage
+    ],
     ['a mocked Wreck', "vi.mock('@hapi/wreck')", mswMessage],
+    ['a spy on Wreck', "vi.spyOn(Wreck, 'get')", mswMessage],
     [
       'a stubbed config read',
       "vi.spyOn(config, 'get')",
+      'Change config with config.set and restore it'
+    ],
+    [
+      'a config read assigned',
+      'config.get = vi.fn()',
       'Change config with config.set and restore it'
     ]
   ])('reports %s in tests', (_name, code, message) => {
