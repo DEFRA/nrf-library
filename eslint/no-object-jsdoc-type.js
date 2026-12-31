@@ -28,7 +28,7 @@ const NAMED_TAGS = new Set(['param', 'arg', 'argument', 'property', 'prop'])
  * @param {{ text: string, start: number }} params - the text, and the index of the opening brace
  * @returns {{ type: string, end: number } | null} the type and the index after its closing brace
  */
-const readBracedType = ({ text, start }) => {
+export const readBracedType = ({ text, start }) => {
   const depthChange = { '{': 1, '}': -1 }
   let depth = 0
   for (let index = start; index < text.length; index++) {

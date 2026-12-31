@@ -9,6 +9,7 @@ const logErrorMessage = '`logger.error(error, message)`'
 const configMessage =
   'Read config inside a function: a module-scope read is frozen at first import.'
 const formatterMessage = "Use `nrf-library`'s `format*` helpers"
+const mswMessage = 'Simulate HTTP with MSW'
 
 describe('nrfLintConfig', () => {
   it('reads config at module scope only in source', () => {
@@ -27,12 +28,14 @@ describe('nrfLintConfig', () => {
     expect(Object.keys(first.rules)).toEqual(
       expect.arrayContaining([
         'local/joi-bounded',
+        'local/no-inline-jsdoc-shape',
         'local/no-object-jsdoc-type',
         'local/no-path-or-ticket-in-comment'
       ])
     )
     expect(Object.keys(first.plugins.local.rules)).toEqual([
       'joi-bounded',
+      'no-inline-jsdoc-shape',
       'no-module-scope-config',
       'no-object-jsdoc-type',
       'no-path-or-ticket-in-comment'
@@ -96,6 +99,15 @@ describe('nrfLintConfig', () => {
       'clearing mocks vitest already resets',
       'vi.clearAllMocks()',
       "'vi.clearAllMocks' is restricted from being used. vitest.config.js already resets mocks between tests"
+    ],
+    ['a spy on global fetch', "vi.spyOn(global, 'fetch')", mswMessage],
+    ['a spy on globalThis fetch', "vi.spyOn(globalThis, 'fetch')", mswMessage],
+    ['a stubbed global fetch', "vi.stubGlobal('fetch', vi.fn())", mswMessage],
+    ['a mocked Wreck', "vi.mock('@hapi/wreck')", mswMessage],
+    [
+      'a stubbed config read',
+      "vi.spyOn(config, 'get')",
+      'Change config with config.set and restore it'
     ]
   ])('reports %s in tests', (_name, code, message) => {
     expect(lintMessages({ config, code, filename: 'src/a.test.js' })).toEqual([
@@ -111,7 +123,9 @@ describe('nrfLintConfig', () => {
       'another import from a route path module',
       "import { a } from './route-path.js'"
     ],
-    ['restoring mocks', 'vi.restoreAllMocks()']
+    ['restoring mocks', 'vi.restoreAllMocks()'],
+    ['a spy on another global', "vi.spyOn(globalThis, 'setTimeout')"],
+    ['a config change', "config.set('a', 1)"]
   ])('allows %s in tests', (_name, code) => {
     expect(lintMessages({ config, code, filename: 'src/a.test.js' })).toEqual(
       []

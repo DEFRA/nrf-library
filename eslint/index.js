@@ -8,6 +8,7 @@
  */
 
 import { joiBounded } from './joi-bounded.js'
+import { noInlineJsdocShape } from './no-inline-jsdoc-shape.js'
 import { noModuleScopeConfig } from './no-module-scope-config.js'
 import { noObjectJsdocType } from './no-object-jsdoc-type.js'
 import { noPathOrTicketInComment } from './no-path-or-ticket-in-comment.js'
@@ -16,6 +17,7 @@ import { noPathOrTicketInComment } from './no-path-or-ticket-in-comment.js'
 const nrfPlugin = {
   rules: {
     'joi-bounded': joiBounded,
+    'no-inline-jsdoc-shape': noInlineJsdocShape,
     'no-module-scope-config': noModuleScopeConfig,
     'no-object-jsdoc-type': noObjectJsdocType,
     'no-path-or-ticket-in-comment': noPathOrTicketInComment
@@ -29,6 +31,7 @@ const logContextMessage =
   'Pass an ECS context object first: `logger.info({ event: { action } }, message)`'
 const logErrorMessage = '`logger.error(error, message)`'
 const formatterMessage = "Use `nrf-library`'s `format*` helpers"
+const mswMessage = 'Simulate HTTP with MSW'
 
 const stringArgument = '[arguments.0.type=/^(Literal|TemplateLiteral)$/]'
 
@@ -77,6 +80,26 @@ const testSelectors = [
     // test.each, test.skip and test.only
     selector: "MemberExpression[object.name='test']",
     message: 'Use `it`'
+  },
+  {
+    selector:
+      "CallExpression[callee.object.name='vi'][callee.property.name='spyOn'][arguments.0.name=/^(global|globalThis|window)$/][arguments.1.value='fetch']",
+    message: mswMessage
+  },
+  {
+    selector:
+      "CallExpression[callee.object.name='vi'][callee.property.name='stubGlobal'][arguments.0.value='fetch']",
+    message: mswMessage
+  },
+  {
+    selector:
+      "CallExpression[callee.object.name='vi'][callee.property.name='mock'][arguments.0.value=/^@hapi.wreck$/]",
+    message: mswMessage
+  },
+  {
+    selector:
+      "CallExpression[callee.object.name='vi'][callee.property.name='spyOn'][arguments.0.name='config'][arguments.1.value='get']",
+    message: 'Change config with config.set and restore it'
   }
 ]
 
@@ -141,6 +164,7 @@ export const nrfLintConfig = ({ mocks, routePaths = false }) => [
     plugins: { local: nrfPlugin },
     rules: {
       'local/no-object-jsdoc-type': 'error',
+      'local/no-inline-jsdoc-shape': 'error',
       'local/no-path-or-ticket-in-comment': 'error',
       'local/joi-bounded': 'error',
       'no-restricted-syntax': ['error', ...loggerSelectors]
